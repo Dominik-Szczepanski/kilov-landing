@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kilov · prototypy landing page (opus)</title>
+<link rel="icon" href="assets/icon-64.png">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;font-display:swap;src:url(assets/fonts/PlusJakartaSans_500Medium.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-display:swap;src:url(assets/fonts/PlusJakartaSans_700Bold.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+body{background:#ECEFF4;color:#0D1017;font:500 17px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:clamp(24px,5vw,72px) clamp(16px,5vw,72px)}
+main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,56px);line-height:1.08;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+header p{color:#434A58;margin-top:14px;max-width:62ch}
+ol{list-style:none;padding:0;margin-top:clamp(36px,5vw,64px)}
+li{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px clamp(24px,4vw,56px);align-items:center;padding:clamp(24px,3vw,40px) 0;border-top:1px solid rgba(13,16,23,.18)}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) 20.5%;gap:12px;align-items:start}
+img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid rgba(13,16,23,.14)}
+h2{font-size:clamp(24px,2.4vw,32px);line-height:1.15;letter-spacing:-.025em}
+li p{color:#434A58;margin:10px 0 18px;max-width:44ch}
+a.go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:#0066FF;color:#fff;font-weight:700;text-decoration:none}
+a.go:hover{background:#0055D6}
+:focus-visible{outline:3px solid #0066FF;outline-offset:3px;border-radius:10px}
+@media (max-width:820px){li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Kilov: trzy kierunki strony</h1>
+  <p>Te same fakty, liczby i statusy w każdej wersji. Porównuj układ, rytm i sposób pokazania tygodnia.</p>
+</header>
+<ol>
+  <li><div class="sh"><img src="screenshots/proto-v1-liquid-light-first-1440.png" width="1440" height="900" alt="v1, pierwszy ekran na komputerze: wyśrodkowany nagłówek i telefon z aktywnym treningiem"><img src="screenshots/proto-v1-liquid-light-first-390.png" width="780" height="1688" alt="v1, pierwszy ekran na telefonie"></div>
+    <div><h2>v1 Liquid Light</h2><p>Spokojna strona produktu, na której działające podglądy telefonu prowadzą od funkcji do funkcji.</p><a class="go" href="proto-v1-liquid-light.html">Otwórz v1</a></div></li>
+  <li><div class="sh"><img src="screenshots/proto-v2-telemetry-first-1440.png" width="1440" height="900" alt="v2, pierwszy ekran na komputerze: wykres tygodnia na całą szerokość"><img src="screenshots/proto-v2-telemetry-first-390.png" width="780" height="1688" alt="v2, pierwszy ekran na telefonie"></div>
+    <div><h2>v2 Telemetry</h2><p>Sportowa tablica wyników: tydzień jako wykres w pierwszym ekranie, wielkie liczby i oś przebiegu sesji.</p><a class="go" href="proto-v2-telemetry.html">Otwórz v2</a></div></li>
+  <li><div class="sh"><img src="screenshots/proto-v3-swiss-grid-first-1440.png" width="1440" height="900" alt="v3, pierwszy ekran na komputerze: widoczna siatka 12 kolumn i ilustracje ćwiczeń"><img src="screenshots/proto-v3-swiss-grid-first-390.png" width="780" height="1688" alt="v3, pierwszy ekran na telefonie"></div>
+    <div><h2>v3 Swiss Grid</h2><p>Karta techniczna na widocznej siatce 12 kolumn, z tygodniem w tabeli i przepływami plików „skąd, dokąd”.</p><a class="go" href="proto-v3-swiss-grid.html">Otwórz v3</a></div></li>
+</ol>
+</main>
+</body>
+</html>

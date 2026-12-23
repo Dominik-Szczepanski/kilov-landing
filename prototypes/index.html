@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kilov — 6 prototypów landing page'a (Gemini Neon + Opus 5.6 High)</title>
+  <style>
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("gemini/assets/fonts/PlusJakartaSans_400Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("gemini/assets/fonts/PlusJakartaSans_600SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("gemini/assets/fonts/PlusJakartaSans_700Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-display: swap;
+    }
+    :root {
+      --bg: #ECEFF4;
+      --surface: #FFFFFF;
+      --text: #0D1017;
+      --text-secondary: #434A58;
+      --text-muted: #646D7E;
+      --border: rgba(13, 16, 23, 0.09);
+      --border-strong: rgba(13, 16, 23, 0.16);
+      --accent: #0066FF;
+      --accent-hover: #0052CC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .sub {
+      margin: 4px 0 0;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+    .group {
+      margin-bottom: 44px;
+    }
+    .group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 18px;
+    }
+    .group-head h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .group-link {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb-wrap {
+      display: block;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .card p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    .actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .shot {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 4px 5px;
+    }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="gemini/assets/icon-128.png" alt="Ikona Kilov" width="40" height="40" />
+        <div>
+          <h1>Kilov — 6 prototypów landing page'a</h1>
+          <p class="sub">Po 3 kierunki od Gemini Neon i Claude Opus 5.6 High. Samodzielne pliki HTML/CSS działające offline przez file://.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="group">
+      <div class="group-head">
+        <h2>Zestaw 1 · Gemini Neon (High)</h2>
+        <a class="group-link" href="gemini/index.html">Otwórz widok zestawu Gemini</a>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <a class="thumb-wrap" href="gemini/proto-v1-liquid-light.html">
+            <img src="gemini/screenshots/v1-1440-fold.png" alt="Gemini v1 Liquid Light" />
+          </a>
+          <div class="card-body">
+            <h3>v1 · Apple HIG / Liquid Light Editorial</h3>
+            <p>Dużo oddechu, pływające szkło na nawigacji, duże podglądy iPhone'a i 7 klikalnych kafli tygodnia jak widżet iOS.</p>
+            <div class="actions">
+              <a class="btn" href="gemini/proto-v1-liquid-light.html">Otwórz v1</a>
+              <a class="shot" href="gemini/screenshots/v1-1440-full.png">1440 px</a>
+              <a class="shot" href="gemini/screenshots/v1-390-full.png">390 px</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb-wrap" href="gemini/proto-v2-telemetry.html">
+            <img src="gemini/screenshots/v2-1440-fold.png" alt="Gemini v2 Telemetry" />
+          </a>
+          <div class="card-body">
+            <h3>v2 · Athletic Performance / Telemetry</h3>
+            <p>Tydzień zawodnika w pierwszym ekranie (osobny wykres AU + ścieżka siłowni), pozioma oś bloków i powiększone wycinki UI bez telefonów.</p>
+            <div class="actions">
+              <a class="btn" href="gemini/proto-v2-telemetry.html">Otwórz v2</a>
+              <a class="shot" href="gemini/screenshots/v2-1440-full.png">1440 px</a>
+              <a class="shot" href="gemini/screenshots/v2-390-full.png">390 px</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb-wrap" href="gemini/proto-v3-swiss-grid.html">
+            <img src="gemini/screenshots/v3-1440-fold.png" alt="Gemini v3 Swiss Grid" />
+          </a>
+          <div class="card-body">
+            <h3>v3 · Swiss Grid / Technical Clean</h3>
+            <p>Widoczna 12-kolumnowa siatka bez cieni, macierz 7 dni z filtrem, 3 równe moduły ekranów i schematy skąd → dokąd.</p>
+            <div class="actions">
+              <a class="btn" href="gemini/proto-v3-swiss-grid.html">Otwórz v3</a>
+              <a class="shot" href="gemini/screenshots/v3-1440-full.png">1440 px</a>
+              <a class="shot" href="gemini/screenshots/v3-390-full.png">390 px</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <div class="group-head">
+        <h2>Zestaw 2 · Claude Opus 5.6 (High)</h2>
+        <a class="group-link" href="opus/index.html">Otwórz widok zestawu Opus</a>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <a class="thumb-wrap" href="opus/proto-v1-liquid-light.html">
+            <img src="opus/screenshots/proto-v1-liquid-light-first-1440.png" alt="Opus v1 Liquid Light" />
+          </a>
+          <div class="card-body">
+            <h3>v1 · Apple HIG / Liquid Light Editorial</h3>
+            <p>Spokojna strona produktu z telefonem w roli głównej oraz klikalnym demo serii, przerwy i zablokowanego ekranu.</p>
+            <div class="actions">
+              <a class="btn" href="opus/proto-v1-liquid-light.html">Otwórz v1</a>
+              <a class="shot" href="opus/screenshots/proto-v1-liquid-light-full-1440.png">1440 px</a>
+              <a class="shot" href="opus/screenshots/proto-v1-liquid-light-full-390.png">390 px</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb-wrap" href="opus/proto-v2-telemetry.html">
+            <img src="opus/screenshots/proto-v2-telemetry-first-1440.png" alt="Opus v2 Telemetry" />
+          </a>
+          <div class="card-body">
+            <h3>v2 · Athletic Performance / Telemetry</h3>
+            <p>Sportowa tablica wyników z wykresem pola (minuty × sRPE = AU) i osobną ścieżką kresek serii siłowni w pierwszym ekranie.</p>
+            <div class="actions">
+              <a class="btn" href="opus/proto-v2-telemetry.html">Otwórz v2</a>
+              <a class="shot" href="opus/screenshots/proto-v2-telemetry-full-1440.png">1440 px</a>
+              <a class="shot" href="opus/screenshots/proto-v2-telemetry-full-390.png">390 px</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb-wrap" href="opus/proto-v3-swiss-grid.html">
+            <img src="opus/screenshots/proto-v3-swiss-grid-first-1440.png" alt="Opus v3 Swiss Grid" />
+          </a>
+          <div class="card-body">
+            <h3>v3 · Swiss Grid / Technical Clean</h3>
+            <p>Karta techniczna na widocznej 12-kolumnowej siatce z ilustracjami katalogu, tabelą 7 dni i kartami skąd → dokąd.</p>
+            <div class="actions">
+              <a class="btn" href="opus/proto-v3-swiss-grid.html">Otwórz v3</a>
+              <a class="shot" href="opus/screenshots/proto-v3-swiss-grid-full-1440.png">1440 px</a>
+              <a class="shot" href="opus/screenshots/proto-v3-swiss-grid-full-390.png">390 px</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

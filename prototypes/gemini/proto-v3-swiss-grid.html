@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kilov — v3 Swiss Grid / Technical Clean</title>
+  <style>
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("assets/fonts/PlusJakartaSans_400Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("assets/fonts/PlusJakartaSans_500Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("assets/fonts/PlusJakartaSans_600SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("assets/fonts/PlusJakartaSans_700Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #ECEFF4;
+      --surface: #FFFFFF;
+      --surface-muted: rgba(13, 16, 23, 0.035);
+      --text: #0D1017;
+      --text-secondary: #434A58;
+      --text-muted: #646D7E;
+      --border: rgba(13, 16, 23, 0.09);
+      --border-strong: rgba(13, 16, 23, 0.16);
+
+      --accent: #0066FF;
+      --accent-hover: #0052CC;
+      --accent-surface: rgba(0, 102, 255, 0.07);
+      --accent-border: rgba(0, 102, 255, 0.28);
+      --accent-ink: #FFFFFF;
+
+      --success: #1F7A5C;
+      --success-text: #145D44;
+      --success-surface: rgba(31, 122, 92, 0.08);
+      --success-border: rgba(31, 122, 92, 0.28);
+
+      --superset: #4B57D1;
+      --superset-surface: rgba(75, 87, 209, 0.08);
+      --superset-border: rgba(75, 87, 209, 0.28);
+
+      --warmup: #C26A00;
+      --warmup-text: #8F4D00;
+      --warmup-surface: rgba(245, 158, 11, 0.12);
+      --warmup-border: rgba(194, 106, 0, 0.28);
+
+      --r-sm: 10px;
+      --r-md: 14px;
+      --r-lg: 20px;
+      --r-pill: 999px;
+
+      --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --max: 1320px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.56;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    ::selection {
+      background: rgba(0, 102, 255, 0.16);
+      color: var(--text);
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    :target { scroll-margin-top: 72px; }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      z-index: 200;
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 14px;
+      border-radius: var(--r-sm);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* Swiss 12-Column Architectural Sheet (zero shadows, hairline borders) */
+    .sheet {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      background: var(--surface);
+      border-left: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border-strong);
+    }
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .col-12 { grid-column: span 12; }
+    .col-9 { grid-column: span 9; }
+    .col-8 { grid-column: span 8; }
+    .col-7 { grid-column: span 7; }
+    .col-6 { grid-column: span 6; }
+    .col-5 { grid-column: span 5; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    .band-rule {
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .cell {
+      padding: 28px;
+    }
+    .cell-r {
+      border-right: 1px solid var(--border);
+    }
+    .cell-b {
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Sticky Ruled Swiss Header */
+    header.swiss-header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .header-bar {
+      max-width: var(--max);
+      margin: 0 auto;
+      border-left: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border-strong);
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: stretch;
+    }
+    .hdr-brand {
+      grid-column: span 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-right: 1px solid var(--border);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .hdr-brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 10px;
+    }
+    .hdr-nav {
+      grid-column: span 6;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      border-right: 1px solid var(--border);
+    }
+    .hdr-nav ul {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap;
+    }
+    .hdr-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: var(--r-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+    .hdr-nav a:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+    .hdr-cta {
+      grid-column: span 3;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 8px 20px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--r-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      max-width: 100%;
+      text-align: center;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      max-width: 100%;
+      text-align: center;
+    }
+    .btn-outline:hover { background: var(--bg); }
+
+    /* Status Badges — text + geometric mark, hairline bordered */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--r-sm);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-secondary);
+      max-width: 100%;
+    }
+    .status-pill svg { width: 12px; height: 12px; flex-shrink: 0; }
+    .st-test {
+      background: var(--success-surface);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+    .st-code {
+      background: var(--superset-surface);
+      border-color: var(--superset-border);
+      color: var(--superset);
+    }
+    .st-plan {
+      background: var(--bg);
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Typography — strictly left-aligned, structured scale */
+    h1, h2, h3 {
+      margin: 0;
+      color: var(--text);
+      font-weight: 700;
+      text-align: left;
+    }
+    h1 {
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+    h2 {
+      font-size: clamp(1.5rem, 2.4vw, 2.05rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    h3 {
+      font-size: 17px;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+    p { margin: 0; color: var(--text-secondary); text-align: left; }
+
+    /* 1. HERO */
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 40px 32px;
+    }
+    .hero-copy {
+      font-size: 16.5px;
+      line-height: 1.58;
+      max-width: 58ch;
+      color: var(--text-secondary);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .spec-sheet {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .spec-row {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr);
+      gap: 12px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      align-items: baseline;
+    }
+    .spec-row:last-child { border-bottom: 0; }
+    .spec-key {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .spec-val {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Section Header Row inside 12-Col Grid */
+    .sec-head-band {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-head-left {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sec-head-right {
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      gap: 10px;
+      border-left: 1px solid var(--border);
+    }
+
+    /* 2. TYDZIEŃ ZAWODNIKA — 7-COLUMN × 5-ROW SWISS MATRIX TABLE */
+    .week-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--surface);
+    }
+
+    .matrix-wrap {
+      width: 100%;
+    }
+    table.week-matrix {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13.5px;
+    }
+    .week-matrix th, .week-matrix td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .week-matrix th:last-child, .week-matrix td:last-child { border-right: 0; }
+    .week-matrix thead th {
+      background: var(--bg);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .week-matrix tbody th {
+      background: var(--surface-muted);
+      font-weight: 600;
+      color: var(--text-secondary);
+      width: 168px;
+    }
+    .week-matrix .col-sum {
+      background: var(--bg);
+      font-weight: 700;
+      color: var(--text);
+      border-left: 1px solid var(--border-strong);
+    }
+    .week-matrix .val-au {
+      font-weight: 700;
+      color: var(--success-text);
+    }
+    .week-matrix .val-muted {
+      color: var(--text-muted);
+    }
+    .week-matrix .is-dim {
+      opacity: 0.34;
+    }
+    .week-matrix .is-hl {
+      background: var(--accent-surface);
+    }
+    .week-matrix-note {
+      padding: 14px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    /* Mobile-only stacked day list for zero horizontal overflow at 390px */
+    .week-mobile-list {
+      display: none;
+    }
+    .wm-day {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr);
+      gap: 10px;
+    }
+    .wm-day-name {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13.5px;
+    }
+    .wm-day-kind {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+    .wm-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      font-size: 13px;
+    }
+    .wm-label { color: var(--text-muted); font-size: 11.5px; display: block; }
+    .wm-val { font-weight: 600; color: var(--text); }
+    .wm-val.is-au { color: var(--success-text); font-weight: 700; }
+
+    /* 3 & 4. EQUAL 3-UP MODULAR SCREEN PREVIEWS (4 COLS EACH) */
+    .mod-cell {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .mod-cell:last-child { border-right: 0; }
+    .mod-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mod-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Module A: Structured Day A Block List */
+    .sw-block {
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .sw-block.is-warm { border-color: var(--warmup-border); background: #FFFBF4; }
+    .sw-block.is-ss { border-color: var(--superset-border); }
+    .sw-block-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sw-block.is-warm .sw-block-hdr { color: var(--warmup-text); }
+    .sw-block.is-ss .sw-block-hdr { color: var(--superset); background: var(--superset-surface); }
+    .sw-ex-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .sw-ex-row:first-of-type { border-top: 0; }
+    .sw-ex-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .sw-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .sw-ex-name { font-weight: 600; color: var(--text); }
+    .sw-ex-dose { font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+
+    /* Module B: Interactive Active Set Table */
+    .sw-active-ex {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--bg);
+    }
+    .sw-active-ex img {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .sw-set-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+    }
+    .sw-set-tbl th, .sw-set-tbl td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+    .sw-set-tbl th:last-child, .sw-set-tbl td:last-child { border-right: 0; }
+    .sw-set-tbl tr:last-child td { border-bottom: 0; }
+    .sw-set-tbl thead th {
+      background: var(--bg);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .sw-set-tbl tr.is-done td {
+      background: var(--success-surface);
+    }
+    .sw-set-tbl .is-ghost { color: var(--text-muted); }
+    .sw-tick-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      padding: 0;
+    }
+    tr.is-done .sw-tick-btn {
+      background: var(--success);
+      border-color: var(--success);
+      color: var(--surface);
+    }
+
+    /* Module C: Rest Timer + Local Catalog */
+    .sw-timer {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .sw-timer-in {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sw-timer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .sw-timer-num {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+    .sw-timer-num.is-paused { color: var(--text-secondary); }
+    .sw-timer-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sw-tbtn {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .sw-tbtn-blue {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .sw-timer-bar { height: 4px; background: var(--surface); }
+    .sw-timer-fill { height: 100%; width: 74%; background: var(--accent); }
+
+    .sw-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .sw-cat-tile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--bg);
+    }
+    .sw-cat-tile img {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .sw-cat-name { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .sw-cat-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* 5 & 6. COMPACT "SKĄD → DOKĄD" FLOW CARDS (NOT A COMPARISON TABLE) */
+    .flow-cell {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr);
+      align-items: stretch;
+      gap: 6px;
+    }
+    .flow-node {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      background: var(--bg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .flow-node-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .flow-node-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .flow-sep {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* 7. CO DALEJ — 3 EQUAL RULED PHASE CELLS */
+    .phase-cell {
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 8. FAQ & FOOTER */
+    .faq-cell {
+      border-bottom: 1px solid var(--border);
+    }
+    .faq-cell details {
+      height: 100%;
+    }
+    .faq-cell summary {
+      list-style: none;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .faq-cell summary::-webkit-details-marker { display: none; }
+    .faq-cell .faq-body {
+      padding: 0 28px 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .faq-plus {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 160ms var(--ease);
+    }
+    details[open] .faq-plus { transform: rotate(45deg); }
+
+    footer.swiss-footer {
+      background: var(--bg);
+    }
+    .footer-cell {
+      padding: 24px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 24px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--border-strong);
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .col-8, .col-4, .col-6, .col-7, .col-5, .col-9, .col-3 { grid-column: span 12; }
+      .cell-r, .mod-cell { border-right: 0; border-bottom: 1px solid var(--border); }
+      .mod-cell:last-child { border-bottom: 0; }
+      .sec-head-right { border-left: 0; border-top: 1px solid var(--border); padding-top: 18px; }
+      .hdr-brand { grid-column: span 6; border-right: 0; }
+      .hdr-nav { display: none; }
+      .hdr-cta { grid-column: span 6; }
+    }
+    @media (max-width: 860px) {
+      .matrix-desktop { display: none; }
+      .week-mobile-list { display: block; }
+      .flow-diagram {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .flow-sep { transform: rotate(90deg); height: 18px; }
+    }
+    @media (max-width: 560px) {
+      .sheet, .header-bar { border-left: 0; border-right: 0; }
+      .hdr-brand { padding: 10px 16px; }
+      .hdr-cta { padding: 8px 16px; }
+      .hero-left, .sec-head-left, .sec-head-right, .flow-cell, .phase-cell, .footer-cell { padding: 20px 16px; }
+      .week-toolbar, .week-matrix-note { padding: 12px 16px; }
+      .mod-cell { padding: 18px 16px; }
+      .faq-cell summary { padding: 16px; }
+      .faq-cell .faq-body { padding: 0 16px 16px; }
+      .spec-row { grid-template-columns: 110px minmax(0, 1fr); padding: 11px 16px; }
+      .sw-cat-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#tresc">Przejdź do treści</a>
+
+  <header class="swiss-header">
+    <div class="header-bar">
+      <a class="hdr-brand" href="#start">
+        <img src="assets/icon-128.png" alt="Ikona aplikacji Kilov" width="26" height="26" />
+        <span>Kilov</span>
+      </a>
+      <nav class="hdr-nav" aria-label="Nawigacja główna">
+        <ul>
+          <li><a href="#tydzien">Tydzień</a></li>
+          <li><a href="#moduly">Ekrany i bloki</a></li>
+          <li><a href="#przeplywy">Klub i dane</a></li>
+          <li><a href="#etapy">Co dalej</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="hdr-cta">
+        <a class="btn-primary" href="mailto:kontakt@dszczepanski.dev?subject=Kilov%20%E2%80%94%20kontakt%20i%20testy">Napisz e-mail</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="tresc" class="sheet">
+    <!-- 1. HERO (8 cols headline + 4 cols ruled technical spec sheet) -->
+    <section id="start" class="grid-12 band-rule">
+      <div class="col-8 cell-r hero-left">
+        <h1>Dziennik treningowy dla zawodników, którzy realizują plan trenera.</h1>
+        <p class="hero-copy">
+          Siłownia, kondycja i dzień meczowy w jednym tygodniu. Offline-first dziennik (Expo / React Native, SQLite) zaprojektowany dla sportowców na planie trenera oraz drużyn dzielących rozpiskę jednym plikiem.
+        </p>
+        <span class="status-pill st-test">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+          W testach na siłowni. Najpierw iPhone.
+        </span>
+        <div class="hero-actions">
+          <a class="btn-primary" href="mailto:kontakt@dszczepanski.dev?subject=Kilov%20%E2%80%94%20pytanie%20o%20TestFlight">
+            Zapytaj o testy (e-mail)
+          </a>
+          <a class="btn-outline" href="#tydzien">Tabela tygodnia zawodnika</a>
+        </div>
+      </div>
+
+      <aside class="col-4 spec-sheet" aria-label="Specyfikacja projektu Kilov">
+        <div class="spec-row">
+          <span class="spec-key">Stan Fazy 1</span>
+          <span class="spec-val">build testowy · 4-tyg. walidacja</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Stan Fazy 1.5</span>
+          <span class="spec-val">gotowe w kodzie, przed wydaniem</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Platforma</span>
+          <span class="spec-val">Najpierw iPhone (TestFlight)</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Katalog</span>
+          <span class="spec-val num">164 ćwiczenia · 6 typów pomiaru</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Własne</span>
+          <span class="spec-val">bez limitu</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Zapis danych</span>
+          <span class="spec-val">lokalny SQLite, bez konta</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 2. TYDZIEŃ ZAWODNIKA — 7-COLUMN × 5-ROW TABLE -->
+    <section id="tydzien" class="band-rule">
+      <div class="grid-12 sec-head-band">
+        <div class="col-8 sec-head-left">
+          <h2>Tydzień zawodnika: macierz 7 dni</h2>
+          <div class="badge-group">
+            <span class="status-pill st-code">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              gotowe w kodzie, przed wydaniem
+            </span>
+          </div>
+          <p>
+            Obciążenie w jednostkach AU (minuty × sRPE) liczymy wyłącznie dla aktywności poza siłownią. Treningi siłowe nie używają sRPE: raportują czas oraz wykonane serie.
+          </p>
+        </div>
+        <div class="col-4 sec-head-right num">
+          <div style="font-size:13px; color:var(--text-muted); font-weight:600">Podsumowanie tygodnia</div>
+          <div style="font-size:22px; font-weight:700; color:var(--success-text); line-height:1.15">1380 AU poza siłownią</div>
+          <div style="font-size:13.5px; color:var(--text-secondary)">Siłownia: 130 min · 34 serie · razem 330 min</div>
+        </div>
+      </div>
+
+      <div class="week-toolbar">
+        <div class="filter-group" role="group" aria-label="Filtruj kolumny tygodnia">
+          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">Wszystkie dni (7)</button>
+          <button type="button" class="filter-btn" data-filter="gym" aria-pressed="false">Siłownia (2)</button>
+          <button type="button" class="filter-btn" data-filter="field" aria-pressed="false">Poza siłownią · AU (3)</button>
+        </div>
+        <span style="font-size:12.5px; color:var(--text-muted)">przykładowy tydzień · liczby tabular-nums</span>
+      </div>
+
+      <!-- Desktop 7-col x 5-row Swiss Matrix -->
+      <div class="matrix-wrap matrix-desktop">
+        <table class="week-matrix num" aria-label="Tabela tygodnia zawodnika: poniedziałek–niedziela i suma">
+          <thead>
+            <tr>
+              <th scope="col">Parametr</th>
+              <th scope="col" data-col-kind="gym">Pn</th>
+              <th scope="col" data-col-kind="field">Wt</th>
+              <th scope="col" data-col-kind="rest">Śr</th>
+              <th scope="col" data-col-kind="gym">Czw</th>
+              <th scope="col" data-col-kind="field">Pt</th>
+              <th scope="col" data-col-kind="field">Sob</th>
+              <th scope="col" data-col-kind="rest">Nd</th>
+              <th scope="col" class="col-sum">Razem</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Aktywność</th>
+              <td data-col-kind="gym"><strong>Siłownia</strong><br><span class="val-muted">Dzień A</span></td>
+              <td data-col-kind="field"><strong>Rugby</strong><br><span class="val-muted">boisko</span></td>
+              <td data-col-kind="rest" class="val-muted">Wolne</td>
+              <td data-col-kind="gym"><strong>Siłownia</strong><br><span class="val-muted">Dzień B</span></td>
+              <td data-col-kind="field"><strong>Bieg</strong><br><span class="val-muted">rozruch</span></td>
+              <td data-col-kind="field"><strong>Mecz</strong><br><span class="val-muted">ligowy</span></td>
+              <td data-col-kind="rest" class="val-muted">Wolne</td>
+              <td class="col-sum">5 jednostek</td>
+            </tr>
+            <tr>
+              <th scope="row">Czas</th>
+              <td data-col-kind="gym">70 min</td>
+              <td data-col-kind="field">90 min</td>
+              <td data-col-kind="rest" class="val-muted">—</td>
+              <td data-col-kind="gym">60 min</td>
+              <td data-col-kind="field">30 min</td>
+              <td data-col-kind="field">80 min</td>
+              <td data-col-kind="rest" class="val-muted">—</td>
+              <td class="col-sum">330 min</td>
+            </tr>
+            <tr>
+              <th scope="row">Serie (siłownia)</th>
+              <td data-col-kind="gym"><strong>18</strong></td>
+              <td data-col-kind="field" class="val-muted">—</td>
+              <td data-col-kind="rest" class="val-muted">—</td>
+              <td data-col-kind="gym"><strong>16</strong></td>
+              <td data-col-kind="field" class="val-muted">—</td>
+              <td data-col-kind="field" class="val-muted">—</td>
+              <td data-col-kind="rest" class="val-muted">—</td>
+              <td class="col-sum">34 serie</td>
+            </tr>
+            <tr>
+              <th scope="row">sRPE (poza siłownią)</th>
+              <td data-col-kind="gym" class="val-muted">—</td>
+              <td data-col-kind="field">6 / 10</td>
+              <td data-col-kind="rest" class="val-muted">—</td>
+              <td data-col-kind="gym" class="val-muted">—</td>
+              <td data-col-kind="field">4 / 10</td>
+              <td data-col-kind="field">9 / 10</td>
+              <td data-col-kind="rest" class="val-muted">—</td>
+              <td class="col-sum val-muted">—</td>
+            </tr>
+            <tr>
+              <th scope="row">Obciążenie AU</th>
+              <td data-col-kind="gym" class="val-muted">—</td>
+              <td data-col-kind="field" class="val-au">540 AU</td>
+              <td data-col-kind="rest" class="val-muted">—</td>
+              <td data-col-kind="gym" class="val-muted">—</td>
+              <td data-col-kind="field" class="val-au">120 AU</td>
+              <td data-col-kind="field" class="val-au">720 AU</td>
+              <td data-col-kind="rest" class="val-muted">—</td>
+              <td class="col-sum val-au">1380 AU</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Responsive Stacked Matrix (390px: zero horizontal overflow) -->
+      <div class="week-mobile-list num" aria-label="Tydzień zawodnika — widok mobilny">
+        <div class="wm-day" data-mob-kind="gym">
+          <div><span class="wm-day-name">Poniedziałek</span><span class="wm-day-kind">Siłownia · Dzień A</span></div>
+          <div class="wm-metrics">
+            <div><span class="wm-label">Czas</span><span class="wm-val">70 min</span></div>
+            <div><span class="wm-label">Serie</span><span class="wm-val">18 serii</span></div>
+            <div><span class="wm-label">sRPE / AU</span><span class="wm-val" style="color:var(--text-muted)">bez sRPE</span></div>
+          </div>
+        </div>
+        <div class="wm-day" data-mob-kind="field">
+          <div><span class="wm-day-name">Wtorek</span><span class="wm-day-kind">Rugby</span></div>
+          <div class="wm-metrics">
+            <div><span class="wm-label">Czas × sRPE</span><span class="wm-val">90 min × 6</span></div>
+            <div><span class="wm-label">Obciążenie</span><span class="wm-val is-au">540 AU</span></div>
+          </div>
+        </div>
+        <div class="wm-day" data-mob-kind="rest">
+          <div><span class="wm-day-name">Środa</span><span class="wm-day-kind">Wolne</span></div>
+          <div class="wm-metrics"><div><span class="wm-label">Status</span><span class="wm-val" style="color:var(--text-muted)">regeneracja</span></div></div>
+        </div>
+        <div class="wm-day" data-mob-kind="gym">
+          <div><span class="wm-day-name">Czwartek</span><span class="wm-day-kind">Siłownia · Dzień B</span></div>
+          <div class="wm-metrics">
+            <div><span class="wm-label">Czas</span><span class="wm-val">60 min</span></div>
+            <div><span class="wm-label">Serie</span><span class="wm-val">16 serii</span></div>
+            <div><span class="wm-label">sRPE / AU</span><span class="wm-val" style="color:var(--text-muted)">bez sRPE</span></div>
+          </div>
+        </div>
+        <div class="wm-day" data-mob-kind="field">
+          <div><span class="wm-day-name">Piątek</span><span class="wm-day-kind">Bieg</span></div>
+          <div class="wm-metrics">
+            <div><span class="wm-label">Czas × sRPE</span><span class="wm-val">30 min × 4</span></div>
+            <div><span class="wm-label">Obciążenie</span><span class="wm-val is-au">120 AU</span></div>
+          </div>
+        </div>
+        <div class="wm-day" data-mob-kind="field">
+          <div><span class="wm-day-name">Sobota</span><span class="wm-day-kind">Mecz</span></div>
+          <div class="wm-metrics">
+            <div><span class="wm-label">Czas × sRPE</span><span class="wm-val">80 min × 9</span></div>
+            <div><span class="wm-label">Obciążenie</span><span class="wm-val is-au">720 AU</span></div>
+          </div>
+        </div>
+        <div class="wm-day" data-mob-kind="rest">
+          <div><span class="wm-day-name">Niedziela</span><span class="wm-day-kind">Wolne</span></div>
+          <div class="wm-metrics"><div><span class="wm-label">Razem poza siłownią</span><span class="wm-val is-au">1380 AU</span></div><div><span class="wm-label">Razem siłownia</span><span class="wm-val">130 min · 34 serie</span></div></div>
+        </div>
+      </div>
+
+      <div class="week-matrix-note">
+        <span>przykładowy tydzień · siłownia nie ma kolumny sRPE ani wartości AU</span>
+        <span class="num">Poza siłownią: 540 + 120 + 720 = 1380 AU (200 min)</span>
+      </div>
+    </section>
+
+    <!-- 3 & 4. PLAN W BLOKACH + W TRAKCIE TRENINGU (3 EQUAL 4-COLUMN MODULES IN 12-COL GRID) -->
+    <section id="moduly" class="band-rule">
+      <div class="grid-12 sec-head-band">
+        <div class="col-8 sec-head-left">
+          <h2>Ekrany aplikacji w siatce modułów</h2>
+          <div class="badge-group">
+            <span class="status-pill st-test">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+              bloki, superserie, POPRZ. i przerwa: build testowy
+            </span>
+            <span class="status-pill st-code">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              plan startowy „Siła + Motoryka”: gotowe w kodzie, przed wydaniem
+            </span>
+          </div>
+          <p>
+            Trzy równe moduły opisujące przebieg sesji: struktura „Dnia A · Nogi i moc”, zapis serii z pamięcią POPRZ. oraz przerwa liczona do zapisanej godziny końca, bez sieci i bez chmury.
+          </p>
+        </div>
+        <div class="col-4 sec-head-right num">
+          <div style="font-size:13px; color:var(--text-muted); font-weight:600">Zasoby wbudowane</div>
+          <div style="font-size:15px; font-weight:700; color:var(--text)">164 ćwiczenia · 6 typów pomiaru</div>
+          <div style="font-size:13px; color:var(--text-secondary)">Własne ćwiczenia bez limitu · zapis lokalny SQLite</div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <!-- Module 1: Plan w blokach -->
+        <article class="col-4 mod-cell" aria-label="Podgląd planu Dzień A · Nogi i moc">
+          <div class="mod-head">
+            <h3>Plan w blokach · Dzień A</h3>
+            <span class="mod-caption">podgląd</span>
+          </div>
+          <p style="font-size:13.5px">
+            „Dzień A · Nogi i moc” z planu startowego „Siła + Motoryka”. Każdy blok ma typ i domyślną przerwę.
+          </p>
+
+          <div class="sw-block is-warm">
+            <div class="sw-block-hdr"><span>Rozgrzewka</span><span class="num">0:30</span></div>
+            <div class="sw-ex-row"><div class="sw-ex-left"><span class="sw-ex-name">Jump Rope</span></div><span class="sw-ex-dose num">3 min</span></div>
+            <div class="sw-ex-row">
+              <div class="sw-ex-left">
+                <img class="sw-thumb" src="assets/exercises/cossack-squat.webp" alt="Cossack Squat" width="28" height="28" />
+                <span class="sw-ex-name">Cossack Squat</span>
+              </div>
+              <span class="sw-ex-dose num">2×6 / str.</span>
+            </div>
+            <div class="sw-ex-row"><div class="sw-ex-left"><span class="sw-ex-name">Pogo Jump</span></div><span class="sw-ex-dose num">2×15</span></div>
+          </div>
+
+          <div class="sw-block">
+            <div class="sw-block-hdr"><span>Dwubój</span><span class="num">2:00</span></div>
+            <div class="sw-ex-row"><div class="sw-ex-left"><span class="sw-ex-name">Power Clean</span></div><span class="sw-ex-dose num">5×3 @ 70%</span></div>
+          </div>
+
+          <div class="sw-block is-ss">
+            <div class="sw-block-hdr"><span>Siła · Superseria A</span><span class="num">3:00</span></div>
+            <div class="sw-ex-row">
+              <div class="sw-ex-left">
+                <img class="sw-thumb" src="assets/exercises/back-squat.webp" alt="Back Squat" width="28" height="28" />
+                <span class="sw-ex-name">Back Squat</span>
+              </div>
+              <span class="sw-ex-dose num">4×5 @ 75%</span>
+            </div>
+            <div class="sw-ex-row"><div class="sw-ex-left"><span class="sw-ex-name">Box Jump</span></div><span class="sw-ex-dose num">4×4</span></div>
+          </div>
+
+          <div class="sw-block is-ss">
+            <div class="sw-block-hdr"><span>Akcesoria · Superseria A</span><span class="num">1:15</span></div>
+            <div class="sw-ex-row"><div class="sw-ex-left"><span class="sw-ex-name">Nordic Hamstring Curl</span></div><span class="sw-ex-dose num">3×5</span></div>
+            <div class="sw-ex-row"><div class="sw-ex-left"><span class="sw-ex-name">Copenhagen Plank</span></div><span class="sw-ex-dose num">3×20 s / str.</span></div>
+          </div>
+
+          <div class="sw-block">
+            <div class="sw-block-hdr"><span>Kondycja</span><span class="num">1:30</span></div>
+            <div class="sw-ex-row"><div class="sw-ex-left"><span class="sw-ex-name">Sled Push</span></div><span class="sw-ex-dose num">6×20 m</span></div>
+          </div>
+        </article>
+
+        <!-- Module 2: W trakcie treningu · POPRZ. -->
+        <article class="col-4 mod-cell" aria-label="Podgląd aktywnego treningu z kolumną POPRZ.">
+          <div class="mod-head">
+            <h3>Aktywny trening · POPRZ.</h3>
+            <span class="mod-caption">podgląd</span>
+          </div>
+          <p style="font-size:13.5px">
+            Kolumna <strong>POPRZ.</strong> podpowiada wynik z ostatniego treningu. Kliknij ✓ w tabeli, aby zatwierdzić serię bez wpisywania.
+          </p>
+
+          <div class="sw-active-ex">
+            <img src="assets/exercises/back-squat.webp" alt="Back Squat" width="40" height="40" />
+            <div>
+              <div style="font-size:14px; font-weight:700">Back Squat</div>
+              <div class="num" style="font-size:12px; color:var(--text-muted)">Siła · Superseria A · 4×5 @ 75%</div>
+            </div>
+          </div>
+
+          <table class="sw-set-tbl num" aria-label="Serie Back Squat">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">POPRZ.</th>
+                <th scope="col">KG</th>
+                <th scope="col">POWT.</th>
+                <th scope="col">✓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="is-done" data-v3-row>
+                <td style="font-weight:700; color:var(--warmup-text)">W</td>
+                <td style="color:var(--text-muted)">60 × 5</td>
+                <td><strong>60</strong></td>
+                <td><strong>5</strong></td>
+                <td>
+                  <button type="button" class="sw-tick-btn" aria-pressed="true" aria-label="Seria W wykonana">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr class="is-done" data-v3-row>
+                <td><strong>1</strong></td>
+                <td style="color:var(--text-muted)">102,5 × 5</td>
+                <td><strong>105</strong></td>
+                <td><strong>5</strong></td>
+                <td>
+                  <button type="button" class="sw-tick-btn" aria-pressed="true" aria-label="Seria 1 wykonana">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr class="is-done" data-v3-row>
+                <td><strong>2</strong></td>
+                <td style="color:var(--text-muted)">102,5 × 5</td>
+                <td><strong>105</strong></td>
+                <td><strong>5</strong></td>
+                <td>
+                  <button type="button" class="sw-tick-btn" aria-pressed="true" aria-label="Seria 2 wykonana">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr data-v3-row data-ghost="1">
+                <td><strong>3</strong></td>
+                <td style="color:var(--text-muted)">102,5 × 5</td>
+                <td class="is-ghost">105</td>
+                <td class="is-ghost">5</td>
+                <td>
+                  <button type="button" class="sw-tick-btn" aria-pressed="false" aria-label="Odhacz serię 3">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr data-v3-row data-ghost="1">
+                <td><strong>4</strong></td>
+                <td style="color:var(--text-muted)">100 × 5</td>
+                <td class="is-ghost">105</td>
+                <td class="is-ghost">5</td>
+                <td>
+                  <button type="button" class="sw-tick-btn" aria-pressed="false" aria-label="Odhacz serię 4">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p style="font-size:12.5px; color:var(--text-muted)">
+            Zapis lokalny w SQLite: bez konta, bez sieci, natychmiastowy zapis po każdej odhaczonej serii.
+          </p>
+        </article>
+
+        <!-- Module 3: Licznik przerwy + Katalog -->
+        <article class="col-4 mod-cell" aria-label="Podgląd licznika przerwy i katalogu ćwiczeń">
+          <div class="mod-head">
+            <h3>Licznik przerwy i katalog</h3>
+            <span class="mod-caption">podgląd</span>
+          </div>
+          <p style="font-size:13.5px">
+            Przerwa liczona do zapisanej godziny końca: po zablokowaniu ekranu i powrocie do aplikacji stoper zgadza się co do sekundy.
+          </p>
+
+          <div class="sw-timer" data-v3-timer data-seconds="134" data-total="180">
+            <div class="sw-timer-in">
+              <div class="sw-timer-top">
+                <span style="font-size:11.5px; font-weight:700; color:var(--text-muted)" data-s-label>PRZERWA · Back Squat</span>
+                <span class="num" style="font-size:11.5px; color:var(--text-muted)">koniec: 18:47:30</span>
+              </div>
+              <div class="sw-timer-num num" data-s-val>2:14</div>
+              <div class="sw-timer-btns num">
+                <button type="button" class="sw-tbtn" data-s-pause>Wstrzymaj</button>
+                <button type="button" class="sw-tbtn" data-s-sub>−15s</button>
+                <button type="button" class="sw-tbtn" data-s-add>+15s</button>
+                <button type="button" class="sw-tbtn sw-tbtn-blue" data-s-skip>Pomiń</button>
+              </div>
+            </div>
+            <div class="sw-timer-bar"><div class="sw-timer-fill" data-s-fill></div></div>
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-top:4px">
+            Inne ćwiczenia z katalogu (164 pozycje · 6 typów pomiaru):
+          </div>
+          <div class="sw-cat-grid">
+            <div class="sw-cat-tile">
+              <img src="assets/exercises/bench-press.webp" alt="Bench Press" width="34" height="34" />
+              <div>
+                <div class="sw-cat-name">Bench Press</div>
+                <div class="sw-cat-sub num">Dzień B · 82,5 kg</div>
+              </div>
+            </div>
+            <div class="sw-cat-tile">
+              <img src="assets/exercises/pull-up.webp" alt="Pull-Up" width="34" height="34" />
+              <div>
+                <div class="sw-cat-name">Pull-Up</div>
+                <div class="sw-cat-sub">masa ciała + kg</div>
+              </div>
+            </div>
+            <div class="sw-cat-tile">
+              <img src="assets/exercises/romanian-deadlift.webp" alt="Romanian Deadlift" width="34" height="34" />
+              <div>
+                <div class="sw-cat-name">Romanian Deadlift</div>
+                <div class="sw-cat-sub">ciężar × powt.</div>
+              </div>
+            </div>
+            <div class="sw-cat-tile">
+              <img src="assets/exercises/farmers-carry.webp" alt="Farmer's Carry" width="34" height="34" />
+              <div>
+                <div class="sw-cat-name">Farmer's Carry</div>
+                <div class="sw-cat-sub">ciężar × dystans</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5 & 6. COMPACT "SKĄD → DOKĄD" FLOW CARDS (NOT A COMPARISON TABLE) -->
+    <section id="przeplywy" class="grid-12 band-rule">
+      <article class="col-6 cell-r flow-cell">
+        <h2>Dla klubu: skąd → dokąd</h2>
+        <span class="status-pill st-code" style="align-self:flex-start">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          gotowe w kodzie, przed wydaniem
+        </span>
+        <p>
+          Trener układa plan raz i wysyła drużynie plik <strong>.kilov.json</strong>, bez zakładania kont i bez utrzymywania serwera.
+        </p>
+        <div class="flow-diagram" role="list" aria-label="Przepływ pliku planu dla klubu">
+          <div class="flow-node" role="listitem">
+            <span class="flow-node-title">Plan trenera</span>
+            <span class="flow-node-sub">Ułożony raz w blokach i superseriach</span>
+          </div>
+          <div class="flow-sep" aria-hidden="true">→</div>
+          <div class="flow-node" role="listitem">
+            <span class="flow-node-title">Plik .kilov.json</span>
+            <span class="flow-node-sub">Wysłany na czat drużyny lub AirDrop</span>
+          </div>
+          <div class="flow-sep" aria-hidden="true">→</div>
+          <div class="flow-node" role="listitem">
+            <span class="flow-node-title">Telefon zawodnika</span>
+            <span class="flow-node-sub">Import lokalny, bez konta i serwera</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="col-6 flow-cell">
+        <h2>Przejście z Hevy i kopia danych: skąd → dokąd</h2>
+        <span class="status-pill st-code" style="align-self:flex-start">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          gotowe w kodzie, przed wydaniem
+        </span>
+        <p>
+          Twoja dotychczasowa historia nie zostaje z tyłu, a lokalna baza w telefonie daje się w każdej chwili zapisać do pliku JSON.
+        </p>
+        <div class="flow-diagram" role="list" aria-label="Przepływ importu CSV z Hevy i kopii JSON">
+          <div class="flow-node" role="listitem">
+            <span class="flow-node-title">CSV z Hevy</span>
+            <span class="flow-node-sub">Standardowy eksport historii z pliku</span>
+          </div>
+          <div class="flow-sep" aria-hidden="true">→</div>
+          <div class="flow-node" role="listitem">
+            <span class="flow-node-title">Historia w Kilov</span>
+            <span class="flow-node-sub">Lokalna baza SQLite bez konta</span>
+          </div>
+          <div class="flow-sep" aria-hidden="true">→</div>
+          <div class="flow-node" role="listitem">
+            <span class="flow-node-title">Pełna kopia JSON</span>
+            <span class="flow-node-sub">Wersjonowany eksport w dowolnej chwili</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 7. CO DALEJ (3 EQUAL 4-COLUMN CELLS) -->
+    <section id="etapy" class="band-rule">
+      <div class="grid-12 sec-head-band">
+        <div class="col-12 sec-head-left">
+          <h2>Co dalej · status etapów</h2>
+          <p>Rzeczywisty stan prac, bez dat premier i obietnic na wyrost.</p>
+        </div>
+      </div>
+      <div class="grid-12">
+        <article class="col-4 cell-r phase-cell">
+          <h3>Faza 1 · Treningi</h3>
+          <span class="status-pill st-test" style="align-self:flex-start">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+            build testowy
+          </span>
+          <p>
+            4-tygodniowa walidacja na moim iPhonie. Bloki, superserie, kolumna POPRZ., przerwa liczona do godziny końca, 164 ćwiczenia i zapis lokalny.
+          </p>
+        </article>
+
+        <article class="col-4 cell-r phase-cell">
+          <h3>Faza 1.5 · Przed TestFlight</h3>
+          <span class="status-pill st-code" style="align-self:flex-start">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            gotowe w kodzie, przed wydaniem
+          </span>
+          <p>
+            Gotowe w kodzie, niesprawdzone jeszcze na telefonie: tydzień zawodnika, sRPE poza siłownią, 3 plany startowe, plik <strong>.kilov.json</strong>, import CSV z Hevy i kopia JSON.
+          </p>
+        </article>
+
+        <article class="col-4 phase-cell">
+          <h3>Faza 2A · Żywienie</h3>
+          <span class="status-pill st-plan" style="align-self:flex-start">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg>
+            w planach
+          </span>
+          <p>
+            Moduł żywieniowy reagujący na dzienne obciążenie treningowe, rozpoczynany dopiero po potwierdzeniu modułu treningowego.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 8. FAQ & FOOTER -->
+    <section id="faq" class="band-rule">
+      <div class="grid-12 sec-head-band">
+        <div class="col-8 sec-head-left">
+          <h2>FAQ</h2>
+        </div>
+        <div class="col-4 sec-head-right">
+          <a class="btn-outline" href="mailto:kontakt@dszczepanski.dev?subject=Kilov%20%E2%80%94%20pytanie">Zadaj pytanie e-mailem</a>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="col-6 cell-r faq-cell">
+          <details open>
+            <summary>
+              <span>App Store i TestFlight</span>
+              <svg class="faq-plus" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="faq-body">
+              Jeszcze nie ma wersji w App Store, Google Play ani na TestFlight. Pierwszym publicznym krokiem po walidacji Fazy 1 będzie TestFlight.
+            </div>
+          </details>
+        </div>
+
+        <div class="col-6 faq-cell">
+          <details open>
+            <summary>
+              <span>Android</span>
+              <svg class="faq-plus" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="faq-body">
+              To ten sam kod (Expo / React Native), ale testy na fizycznym telefonie z Androidem dopiero przed nami.
+            </div>
+          </details>
+        </div>
+
+        <div class="col-6 cell-r faq-cell" style="border-bottom:0">
+          <details>
+            <summary>
+              <span>Cena</span>
+              <svg class="faq-plus" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="faq-body">
+              Nieustalona. Założenie projektu to brak opłat za podstawowe logowanie treningów i własne ćwiczenia bez limitu.
+            </div>
+          </details>
+        </div>
+
+        <div class="col-6 faq-cell" style="border-bottom:0">
+          <details>
+            <summary>
+              <span>Prywatność danych</span>
+              <svg class="faq-plus" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="faq-body">
+              Dane treningowe zostają wyłącznie w telefonie (SQLite). Bez konta, bez śledzenia i z możliwością pełnej kopii do pliku JSON.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <footer class="swiss-footer">
+      <div class="footer-cell">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="assets/icon-128.png" alt="" width="22" height="22" style="border-radius:6px" />
+          <span>Kilov · praca licencjacka i projekt offline-first · Dominik Szczepański</span>
+        </div>
+        <div class="footer-links">
+          <a href="mailto:kontakt@dszczepanski.dev?subject=Kilov%20%E2%80%94%20kontakt">kontakt@dszczepanski.dev</a>
+          <a href="https://dszczepanski.dev">https://dszczepanski.dev</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      // Table column filter (desktop + mobile)
+      const btns = document.querySelectorAll('.filter-btn[data-filter]');
+      const cells = document.querySelectorAll('[data-col-kind]');
+      const mobRows = document.querySelectorAll('[data-mob-kind]');
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.filter;
+          btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
+          cells.forEach((c) => {
+            const k = c.dataset.colKind;
+            c.classList.remove('is-dim', 'is-hl');
+            if (mode !== 'all') {
+              if (k === mode) c.classList.add('is-hl');
+              else c.classList.add('is-dim');
+            }
+          });
+          mobRows.forEach((r) => {
+            const k = r.dataset.mobKind;
+            r.style.opacity = mode === 'all' || k === mode ? '1' : '0.35';
+          });
+        });
+      });
+
+      // Interactive set checkboxes in Module B
+      document.querySelectorAll('[data-v3-row]').forEach((row) => {
+        const btn = row.querySelector('.sw-tick-btn');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const done = !row.classList.contains('is-done');
+          row.classList.toggle('is-done', done);
+          btn.setAttribute('aria-pressed', String(done));
+          row.querySelectorAll('td').forEach((td, i) => {
+            if (i === 2 || i === 3) {
+              if (done) td.classList.remove('is-ghost');
+              else if (row.dataset.ghost) td.classList.add('is-ghost');
+            }
+          });
+        });
+      });
+
+      // Interactive Rest Timer in Module C
+      const tw = document.querySelector('[data-v3-timer]');
+      if (tw) {
+        let secs = parseInt(tw.dataset.seconds, 10) || 134;
+        const total = parseInt(tw.dataset.total, 10) || 180;
+        let paused = false;
+        const valEl = tw.querySelector('[data-s-val]');
+        const lblEl = tw.querySelector('[data-s-label]');
+        const fillEl = tw.querySelector('[data-s-fill]');
+        const pauseBtn = tw.querySelector('[data-s-pause]');
+
+        function render() {
+          const m = Math.floor(secs / 60);
+          const s = String(secs % 60).padStart(2, '0');
+          valEl.textContent = secs > 0 ? m + ':' + s : '0:00';
+          valEl.classList.toggle('is-paused', paused || secs === 0);
+          lblEl.textContent = (secs === 0 ? 'ZAKOŃCZONA' : paused ? 'WSTRZYMANA' : 'PRZERWA') + ' · Back Squat';
+          pauseBtn.textContent = paused ? 'Wznów' : 'Wstrzymaj';
+          fillEl.style.width = Math.max(0, Math.min(100, (secs / total) * 100)) + '%';
+        }
+        render();
+
+        tw.querySelector('[data-s-sub]')?.addEventListener('click', () => { secs = Math.max(0, secs - 15); render(); });
+        tw.querySelector('[data-s-add]')?.addEventListener('click', () => { secs = Math.min(total + 120, secs + 15); render(); });
+        pauseBtn?.addEventListener('click', () => { paused = !paused; render(); });
+        tw.querySelector('[data-s-skip]')?.addEventListener('click', () => { secs = secs === 0 ? total : 0; paused = false; render(); });
+      }
+    })();
+  </script>
+</body>
+</html>

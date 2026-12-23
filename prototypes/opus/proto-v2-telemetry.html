@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kilov · v2 Telemetry</title>
+<meta name="description" content="Dziennik treningowy dla zawodników, którzy realizują plan trenera: siłownia, kondycja i dzień meczowy w jednym tygodniu.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="assets/icon-64.png">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400;font-display:swap;src:url(assets/fonts/PlusJakartaSans_400Regular.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;font-display:swap;src:url(assets/fonts/PlusJakartaSans_500Medium.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;font-display:swap;src:url(assets/fonts/PlusJakartaSans_600SemiBold.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-display:swap;src:url(assets/fonts/PlusJakartaSans_700Bold.woff2) format("woff2")}
+:root{
+  --bg:#ECEFF4;--surface:#FFFFFF;--border:rgba(13,16,23,.09);--line:rgba(13,16,23,.16);
+  --text:#0D1017;--text-2:#434A58;--text-3:#646D7E;
+  --accent:#0066FF;--success:#1F7A5C;--superset:#4B57D1;--warmup:#C26A00;
+  --r-s:10px;--r-m:14px;--r-l:20px;--r-pill:999px;
+  --pad:clamp(16px,2.3vw,40px);--ease:cubic-bezier(.16,1,.3,1);--nav:60px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 12px);-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:rgba(0,102,255,.2)}
+a{color:inherit;text-underline-offset:.2em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;font-variant-numeric:inherit;text-align:inherit}
+ul,ol,dl{list-style:none;padding:0}dd{margin:0}img,svg{display:block}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:var(--r-s)}
+.skip{position:fixed;left:12px;top:-80px;z-index:60;background:var(--text);color:#fff;padding:12px 18px;border-radius:var(--r-s)}
+.skip:focus{top:12px}
+h1,h2,h3{font-weight:700;text-wrap:balance}
+h1{font-size:clamp(46px,5.9vw,94px);line-height:.96;letter-spacing:-.04em}
+h2{font-size:clamp(34px,5vw,76px);line-height:.98;letter-spacing:-.038em}
+h3{font-size:20px;line-height:1.2;letter-spacing:-.02em}
+p{text-wrap:pretty}
+.band{padding:clamp(56px,6vw,96px) var(--pad)}
+.band.w{background:var(--surface)}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:20px 48px;align-items:end;margin-bottom:clamp(28px,3.4vw,52px)}
+.hd p{color:var(--text-2);max-width:52ch}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:1.3;font-weight:700;color:var(--text)}
+.st i{flex:none;width:18px;height:10px;border:2px solid var(--text);border-radius:3px}
+.st.t i{background:var(--success);border-color:var(--success)}
+.st.g i{background:linear-gradient(90deg,var(--text) 50%,transparent 50%)}
+.st.p i{border-style:dashed;border-width:1.5px}
+.hd .st{margin-top:12px}
+.cap{font-size:14px;color:var(--text-2)}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:var(--r-pill);background:var(--accent);color:#fff;font-weight:700;text-decoration:none;transition:background .2s}
+.cta:hover{background:#0055D6}
+.cta svg{width:18px;height:18px;transition:translate .4s var(--ease)}
+.cta:hover svg{translate:4px 0}
+
+header{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:32px;height:var(--nav);padding:0 var(--pad)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.03em;text-decoration:none;min-height:44px}
+.brand img{width:32px;height:32px;border-radius:8px}
+header nav{display:flex;gap:4px;height:100%;margin-right:auto}
+header nav a{display:flex;align-items:center;padding:0 12px;font-weight:600;font-size:15px;color:var(--text-2);text-decoration:none;box-shadow:inset 0 0 0 var(--text);transition:box-shadow .3s var(--ease),color .2s}
+header nav a:hover{color:var(--text)}
+header nav a[aria-current]{color:var(--text);box-shadow:inset 0 -4px 0 var(--text)}
+header .cta{min-height:44px;padding:0 18px;font-size:15px}
+
+.hero{padding:clamp(28px,2.6vw,44px) var(--pad) clamp(24px,2.2vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,372px);gap:24px 40px;align-items:end}
+.hero p{font-size:17px;color:var(--text-2);margin-bottom:18px}
+.hero .st{display:flex;margin-top:14px}
+
+/* tydzień: pole prostokąta = minuty × sRPE */
+.week{background:var(--surface);padding:18px var(--pad) clamp(40px,4vw,64px)}
+.wk-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin-bottom:14px}
+.wk-h h2{font-size:22px;letter-spacing:-.025em;line-height:1.2}
+.wk-h .cap{margin-right:auto}
+.chart{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));grid-template-rows:300px 44px 96px;position:relative}
+.ax{grid-column:1;font-size:13px;font-weight:600;color:var(--text-2);position:relative}
+.ax.y span{position:absolute;right:12px;translate:0 50%;bottom:calc(var(--v)*10%)}
+.ax.y b{position:absolute;left:0;top:-2px;font-weight:700;color:var(--text)}
+.lines{grid-column:2/-1;grid-row:1;position:relative;pointer-events:none}
+.lines i{position:absolute;left:0;right:0;bottom:calc(var(--v)*10%);border-top:1px solid var(--border)}
+.lines i:last-child{border-color:var(--text);border-width:2px}
+.day{grid-row:1/4;display:grid;grid-template-rows:subgrid;padding:0;text-align:left;position:relative;border-radius:var(--r-s);transition:background .25s}
+.day::before{content:"";position:absolute;inset:0 2px;border-radius:var(--r-s);background:transparent;transition:background .25s;z-index:0}
+.js .day:hover::before{background:rgba(13,16,23,.035)}
+.js .day[aria-pressed=true]::before{background:rgba(13,16,23,.075)}
+.day>*{position:relative}
+.plot{display:flex;align-items:flex-end;padding-inline:8px}
+.rect{position:relative;width:calc(var(--m)/90*100%);height:calc(var(--s)*10%);background:var(--text-2);color:#fff;border-radius:var(--r-s) var(--r-s) 0 0;padding:10px 12px;transition:background .25s;flex:none}
+.day[aria-pressed=true] .rect,.rect.max{background:var(--text)}
+.rect b{display:block;font-size:clamp(30px,3.5vw,54px);line-height:1;letter-spacing:-.04em}
+.rect span{display:block;font-size:14px;font-weight:600;margin-top:4px}
+.rect.out{padding:0}
+.rect.out .lb{position:absolute;left:calc(100% + 10px);bottom:8px;color:var(--text);white-space:nowrap}
+.free{align-self:end;padding:0 0 10px 0;color:var(--text-2);font-size:14px;font-weight:600}
+.dn{padding:0 8px;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.dn span{font-weight:500;color:var(--text-2);font-size:15px}
+.gym{padding:14px 8px 0;border-top:2px dashed var(--line)}
+.gym .t{display:flex;gap:2px;width:calc(var(--m)/90*100%);height:26px}
+.gym .t i{flex:1;background:var(--text-3);border-radius:2px}
+.day[aria-pressed=true] .gym .t i{background:var(--text)}
+.gym p{margin-top:7px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.gym p span{font-weight:500;color:var(--text-2)}
+.ax.g{grid-row:3;border-top:2px dashed var(--line);padding-top:16px;color:var(--text);font-weight:700;line-height:1.25}
+.read{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 40px;align-items:end;margin-top:22px;border-top:2px solid var(--text);padding-top:16px}
+.read .lbl{font-weight:600;color:var(--text-2);grid-column:1/-1}
+.read .eq{font-size:clamp(32px,6.4vw,104px);font-weight:700;letter-spacing:-.045em;line-height:1}
+.read .eq span{color:var(--text-3);font-weight:500}
+.read dl{display:grid;gap:2px;font-size:15px}
+.read dl div{display:flex;justify-content:space-between;gap:24px}
+.read dt{color:var(--text-2)}.read dd{font-weight:700}
+.week .note{margin-top:18px;color:var(--text-2);font-size:14px;max-width:88ch}
+
+/* oś sesji */
+.ses{display:flex;gap:18px}
+.seg{flex:var(--n) 1 0;min-width:0}
+.cells{display:flex;gap:7px;height:clamp(72px,8vw,124px);align-items:flex-end}
+.cells i{flex:1;height:100%;background:var(--c);border-radius:4px}
+.cells .pair{flex:2;display:flex;gap:0;height:100%;align-items:flex-end}
+.cells .pair i:first-child{border-radius:4px 0 0 4px}
+.cells .pair i:last-child{border-radius:0 4px 4px 0;height:62%;background:#8790E3}
+.rule{border-top:2px solid var(--text);margin-top:8px;padding-top:12px;position:relative}
+.seg h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline;font-size:22px}
+.seg h3 span{font-size:14px;font-weight:600;color:var(--text-2);letter-spacing:0}
+.seg ul{margin-top:14px;display:grid;gap:12px}
+.seg li{line-height:1.3;display:grid;grid-template-columns:14px 1fr;gap:0 8px;font-weight:600}
+.seg li::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c);margin-top:4px}
+.seg li.b2::before{background:#8790E3}
+.seg li b{display:block;font-weight:500;color:var(--text-2)}
+.seg img{grid-column:2;width:min(100%,148px);height:auto;margin-top:6px}
+.ssl{margin-top:12px;font-size:14px;font-weight:700;color:var(--superset)}
+.foot{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:clamp(28px,3vw,44px);align-items:center}
+.foot .cap{margin-left:auto}
+
+/* wiersz serii w skali */
+.set{display:grid;grid-template-columns:.55fr 1.5fr 1.15fr 1fr .8fr;gap:clamp(4px,.8vw,12px);align-items:center}
+.set>*{display:grid;place-items:center;text-align:center}
+.set.h{font-weight:700;font-size:clamp(12px,1.2vw,17px);color:var(--text-2);padding:0 clamp(4px,.8vw,12px) 8px}
+.set.h .pz{color:var(--text)}
+.set.r{padding:clamp(4px,.8vw,12px);border-radius:var(--r-l);font-weight:700;letter-spacing:-.04em;font-size:clamp(23px,6.1vw,94px);line-height:1;transition:background .4s}
+.set.r+.set.r{margin-top:6px}
+.set.r>*{height:clamp(60px,9.6vw,148px);border-radius:var(--r-m)}
+.set .n,.set .v{background:#F3F4F7;border:1px solid var(--border)}
+.set .n{color:var(--text-2)}
+.set .p{font-weight:500;color:var(--text-2);font-size:.8em}
+.set.done{background:#E9F2EF}
+.set.done .n,.set.done .v{background:transparent;border-color:transparent;color:var(--success)}
+.set .k{border-radius:var(--r-pill)!important;border:clamp(2px,.25vw,4px) solid var(--text-3);aspect-ratio:1;justify-self:center;color:transparent;height:clamp(48px,7.6vw,116px)!important;transition:background .25s,transform .5s var(--ease)}
+.set .k svg{width:52%;height:auto;aspect-ratio:1;stroke-width:3}
+.set button.k:hover{border-color:var(--success)}
+.set button.k:active{transform:scale(.9)}
+.set.done .k{background:var(--success);border-color:var(--success);color:#fff}
+.under{display:grid;grid-template-columns:.55fr 1.5fr 1.15fr 1.8fr;gap:clamp(4px,.8vw,12px);margin-top:18px}
+.under p{color:var(--text-2);max-width:40ch}
+.under p:first-child{grid-column:2/4}.under .cap{grid-column:4;justify-self:end;text-align:right}
+
+.rest{position:relative;padding-top:0;padding-bottom:0}
+.rest .g{border-top:2px solid var(--text);padding-top:clamp(36px,4vw,64px)}
+.rest .g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px clamp(32px,6vw,110px);align-items:center}
+.big{font-size:clamp(136px,25vw,392px);line-height:.8;font-weight:700;letter-spacing:-.045em;color:var(--accent);margin-left:-.04em;padding-top:.04em;min-width:2.05em}
+.rest h2{font-size:clamp(30px,3.4vw,52px)}
+.rest .tx p{color:var(--text-2);margin-top:14px;max-width:48ch}
+.calc{margin:24px 0;display:grid;gap:0;max-width:440px}
+.calc div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line);font-size:18px}
+.calc dt{color:var(--text-2)}.calc dd{font-weight:700}
+.calc div:last-child{border-top:2px solid var(--text)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ctl button{min-height:48px;padding:0 clamp(11px,1.3vw,18px);border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);font-weight:700}
+.ctl button:hover{background:#F6F7F9}
+.ctl .m{background:var(--accent);color:#fff;border-color:transparent}
+.ctl .m:hover{background:#0055D6}
+.bar{height:14px;background:rgba(13,16,23,.1);margin:clamp(36px,4vw,64px) calc(var(--pad)*-1) 0}
+.bar b{display:block;height:100%;background:var(--accent);width:60%}
+.off{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;align-items:center}
+.off p{color:var(--text-2);font-size:18px;max-width:52ch}
+
+/* klub */
+.file{font-size:clamp(38px,7.5vw,142px);font-weight:700;letter-spacing:-.05em;line-height:.95;margin-bottom:clamp(24px,3vw,44px)}
+.file span{color:var(--text-3)}
+.club{display:grid;grid-template-columns:repeat(3,auto) minmax(0,1fr);gap:24px clamp(28px,6vw,104px);align-items:end;border-top:2px solid var(--text);padding-top:20px}
+.club dl{display:contents}
+.club dl div{display:flex;flex-direction:column-reverse}
+.club dd{font-size:clamp(72px,9vw,150px);line-height:.95;font-weight:700;letter-spacing:-.05em}
+.club dt{font-weight:600}
+.club .t{align-self:end;justify-self:end;max-width:46ch}
+.club .t p{color:var(--text-2);margin-bottom:12px}
+
+/* dane */
+.data{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px clamp(32px,6vw,110px);align-items:start}
+.imp{background:var(--surface);border-radius:var(--r-l);padding:20px}
+.imp h3{font-size:22px}
+.imp .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--border)}
+.imp .kv span{color:var(--text-2)}
+.imp p{color:var(--text-2);margin:2px 0 14px}
+.imp .b{display:grid;place-items:center;min-height:50px;border-radius:var(--r-m);background:var(--accent);color:#fff;font-weight:700;margin-top:16px}
+.data figcaption{margin-top:10px}
+.data .tx{display:grid;gap:18px;font-size:18px;color:var(--text-2);max-width:60ch}
+.data .tx strong{color:var(--text)}
+.cat{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:0 clamp(12px,2vw,32px);align-items:end;margin-top:clamp(40px,5vw,80px);border-top:2px solid var(--text);padding-top:20px}
+.cat .n b{display:block;font-size:clamp(96px,14vw,232px);line-height:.86;letter-spacing:-.06em;margin-left:-.03em}
+.cat .n p{margin-top:14px;font-weight:600;max-width:30ch}
+.cat img{width:100%;height:auto;max-width:200px}
+.cat figcaption{font-weight:700;line-height:1.3;margin-top:8px}
+.cat figcaption span{display:block;font-weight:500;color:var(--text-2);font-size:14px}
+
+/* dalej */
+.next{display:grid;grid-template-columns:1.35fr 1fr .72fr;gap:clamp(20px,3vw,48px)}
+.next li{border-top:14px solid var(--text);padding-top:14px}
+.next li:nth-child(2){border-image:linear-gradient(90deg,var(--text) 50%,rgba(13,16,23,.16) 50%) 1}
+.next li:nth-child(3){border-top:2px dashed var(--text-3);padding-top:26px}
+.next b{display:block;font-size:clamp(64px,8.4vw,132px);line-height:1;letter-spacing:-.055em}
+.next h3{margin:6px 0}
+.next p{color:var(--text-2);margin-bottom:12px}
+
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,64px);align-items:start}
+.faq details{border-top:2px solid var(--text)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:12px 0;font-size:20px;font-weight:700;letter-spacing:-.02em;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{flex:none;width:22px;height:22px;stroke-width:2.6}
+.faq [open] summary .v{display:none}
+.faq p{padding:0 0 24px;color:var(--text-2);max-width:58ch}
+.end{padding:0 var(--pad) var(--pad)}
+.end .cta{display:flex;justify-content:space-between;width:100%;min-height:clamp(96px,13vw,204px);padding:0 clamp(24px,4vw,72px);font-size:clamp(25px,5.6vw,88px);letter-spacing:-.04em;line-height:1}
+.end .cta svg{width:.8em;height:.8em;flex:none}
+footer{background:var(--surface);display:flex;flex-wrap:wrap;gap:6px 32px;padding:20px var(--pad) 28px;color:var(--text-2);font-size:15px}
+footer span{margin-right:auto}
+footer a{min-height:32px;display:inline-flex;align-items:center}
+
+.js .rect{animation:up 1s var(--ease) backwards}
+.js .day:nth-of-type(5) .rect{animation-delay:.1s}.js .day:nth-of-type(6) .rect{animation-delay:.2s}
+@keyframes up{from{clip-path:inset(100% -200px 0 -20px)}to{clip-path:inset(-60px -200px 0 -20px)}}
+
+@media (max-width:1100px){
+  .hero,.hd,.rest .g,.off,.data{grid-template-columns:minmax(0,1fr)}
+  .club{grid-template-columns:repeat(3,1fr)}.club .t{grid-column:1/-1;justify-self:start}
+  .cat{grid-template-columns:repeat(4,minmax(0,1fr))}.cat .n{grid-column:1/-1;margin-bottom:24px}
+  .ses{display:grid;gap:40px}
+  .cells{height:64px;justify-content:flex-start}
+  .cells i{flex:0 0 calc((100% - 49px)/8)}
+  .cells .pair{flex:0 0 calc((100% - 49px)/8*2 + 7px)}
+  .cells .pair i{flex:1}
+  .seg img{width:128px}
+  .day .rect span:not(.lb){display:none}
+}
+@media (max-width:700px){
+  :root{--nav:104px}
+  header{flex-wrap:wrap;gap:0;justify-content:space-between;align-content:stretch;padding-top:4px}
+  header nav{order:3;width:100%;height:46px;justify-content:space-between;gap:0;margin:0}
+  header nav a{padding:0 2px;font-size:14px}
+  .hero{padding-top:28px}
+  h1 br{display:none}
+  .chart{grid-template-columns:22px repeat(7,minmax(0,1fr));grid-template-rows:260px 34px 88px;margin:26px -4px 0}
+  .plot{padding-inline:3px}
+  .ax.y span{right:6px;font-size:12px}.ax.y b{font-size:12px;top:-20px}
+  .rect{padding:0;border-radius:6px 6px 0 0}
+  .rect .lb,.rect.out .lb{position:absolute;left:0;right:auto;bottom:calc(100% + 5px);color:var(--text)}
+  .rect b{font-size:18px;letter-spacing:-.03em}
+  .free{font-size:12px;padding-inline:0}
+  .dn{padding:0 3px;font-size:14px}.dn span{display:none}
+  .gym{padding:12px 3px 0}.gym .t{gap:1px;height:20px}.gym .t i{border-radius:0}
+  .gym p{font-size:13px;line-height:1.3}.gym p span{display:block;font-size:12px}
+  .ax.g{font-size:0;padding:0}
+  .gl{display:block!important}
+  .read{grid-template-columns:minmax(0,1fr)}
+  .read .eq{font-size:clamp(28px,8.6vw,40px)}
+  .set{grid-template-columns:.62fr 1.45fr 1.05fr .8fr .95fr}
+  .under{display:block}.under .cap{text-align:left;margin-top:12px}
+  .big{min-width:0}
+  .club{gap:20px}
+  .cat{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
+  .next,.faq{grid-template-columns:minmax(0,1fr)}
+  .next{gap:40px}.next li:nth-child(2){width:80%}.next li:nth-child(3){width:64%}
+  .next li>*{width:max(100%,calc(100vw - 48px))}
+  .foot .cap{margin-left:0}
+  footer span{width:100%}
+}
+.gl{display:none;font-size:14px;font-weight:700;margin-top:12px}
+.gl span{font-weight:500;color:var(--text-2)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ok" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16M13.500 5.500 20 12l-6.500 6.500"/></symbol>
+</svg>
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header>
+  <a class="brand" href="#start"><img src="assets/icon-64.png" alt="" width="32" height="32">Kilov</a>
+  <nav aria-label="Sekcje"><a href="#tydzien">Tydzień</a><a href="#plan">Sesja</a><a href="#trening">Trening</a><a href="#klub">Klub</a><a href="#dane">Dane</a><a href="#pytania">Pytania</a></nav>
+  <a class="cta" href="mailto:kontakt@dszczepanski.dev?subject=Kilov%3A%20chc%C4%99%20testowa%C4%87">Napisz</a>
+</header>
+
+<main id="tresc">
+<section class="hero" id="start">
+  <h1>Siłownia, boisko, mecz. <br>Jeden&nbsp;tydzień.</h1>
+  <div>
+    <p>Dziennik treningowy dla zawodników, którzy realizują plan trenera: siłownia, kondycja i&nbsp;dzień meczowy w&nbsp;jednym tygodniu.</p>
+    <a class="cta" href="mailto:kontakt@dszczepanski.dev?subject=Kilov%3A%20chc%C4%99%20testowa%C4%87">Napisz w sprawie testów</a>
+    <span class="st t"><i></i>W testach na siłowni. Najpierw iPhone.</span>
+  </div>
+</section>
+
+<section class="week" id="tydzien">
+  <div class="wk-h"><h2>Tydzień zawodnika</h2><span class="cap">Szerokość to minuty, wysokość to sRPE. Pole prostokąta to obciążenie w AU.</span><span class="st g"><i></i>gotowe w kodzie, przed wydaniem</span></div>
+  <div class="chart" role="group" aria-label="Wykres tygodnia">
+    <div class="ax y" aria-hidden="true" style="grid-row:1"><b>sRPE</b><span style="--v:8">8</span><span style="--v:6">6</span><span style="--v:4">4</span><span style="--v:2">2</span></div>
+    <div class="lines" aria-hidden="true"><i style="--v:10"></i><i style="--v:8"></i><i style="--v:6"></i><i style="--v:4"></i><i style="--v:2"></i><i style="--v:0"></i></div>
+    <div class="ax g" aria-hidden="true">Siłownia<br><span style="font-weight:500;color:var(--text-2)">bez AU</span></div>
+    <button class="day" style="grid-column:2" data-l="Poniedziałek, siłownia" data-e="70 min<span>,</span> 18 serii"><span class="plot"></span><span class="dn">Pn</span><span class="gym"><span class="t" style="--m:70"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p>70 min <span>18 serii</span></p></span></button>
+    <button class="day" style="grid-column:3" data-l="Wtorek, rugby. Wysiłek 6 z 10: ciężko" data-e="90 min <span>×</span> 6 <span>=</span> 540 AU"><span class="plot"><span class="rect" style="--m:90;--s:6"><span class="lb" style="margin:0"><b>540</b></span><span>90 min × 6</span></span></span><span class="dn">Wt <span>rugby</span></span><span class="gym"></span></button>
+    <button class="day" style="grid-column:4" data-l="Środa" data-e="<span>wolne</span>"><span class="plot"><span class="free">wolne</span></span><span class="dn">Śr</span><span class="gym"></span></button>
+    <button class="day" style="grid-column:5" data-l="Czwartek, siłownia" data-e="60 min<span>,</span> 16 serii"><span class="plot"></span><span class="dn">Czw</span><span class="gym"><span class="t" style="--m:60"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p>60 min <span>16 serii</span></p></span></button>
+    <button class="day" style="grid-column:6" data-l="Piątek, bieg. Wysiłek 4 z 10: dość ciężko" data-e="30 min <span>×</span> 4 <span>=</span> 120 AU"><span class="plot"><span class="rect out" style="--m:30;--s:4"><span class="lb"><b>120</b><span>30 min × 4</span></span></span></span><span class="dn">Pt <span>bieg</span></span><span class="gym"></span></button>
+    <button class="day" style="grid-column:7" data-l="Sobota, mecz. Wysiłek 9 z 10: prawie maksymalnie" data-e="80 min <span>×</span> 9 <span>=</span> 720 AU"><span class="plot"><span class="rect max" style="--m:80;--s:9"><span class="lb" style="margin:0"><b>720</b></span><span>80 min × 9</span></span></span><span class="dn">Sob <span>mecz</span></span><span class="gym"></span></button>
+    <button class="day" style="grid-column:8" data-l="Niedziela" data-e="<span>wolne</span>"><span class="plot"><span class="free">wolne</span></span><span class="dn">Nd</span><span class="gym"></span></button>
+  </div>
+  <p class="gl">Dolna ścieżka: siłownia. <span>Czas i serie, bez sRPE i AU.</span></p>
+  <div class="read">
+    <p class="lbl" id="lbl" aria-live="polite">Razem poza siłownią</p>
+    <p class="eq" id="eq" aria-live="polite">540 <span>+</span> 120 <span>+</span> 720 <span>=</span> 1380 AU</p>
+    <dl><div><dt>Siłownia</dt><dd>130 min, 34 serie</dd></div><div><dt>Poza siłownią</dt><dd>200 min, 1380 AU</dd></div></dl>
+  </div>
+  <p class="note">Przykładowy tydzień. sRPE to ocena wysiłku całego treningu w skali 1–10, a AU to umowne jednostki obciążenia. Treningi siłowe nie mają sRPE, dlatego mają osobną ścieżkę.</p>
+</section>
+
+<section class="band" id="plan">
+  <div class="hd"><h2>30 serii, pięć bloków, dwie superserie</h2><p>„Dzień A · Nogi i moc” z planu startowego „Siła + Motoryka”. Jeden słupek to jedna seria. Sklejone słupki to runda superserii: przerwa zaczyna się dopiero po niej.</p></div>
+  <div class="ses">
+    <div class="seg" style="--n:5;--c:var(--warmup)">
+      <div class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="rule"><h3>Rozgrzewka <span>przerwa 0:30</span></h3>
+      <ul><li><div>Jump Rope <b>3 min</b></div></li><li><div>Cossack Squat <b>2×6 na stronę</b></div><img src="assets/exercises/cossack-squat.webp" alt="Ilustracja: przysiad kozacki" width="512" height="512"></li><li><div>Pogo Jump <b>2×15</b></div></li></ul></div>
+    </div>
+    <div class="seg" style="--n:5;--c:var(--text-2)">
+      <div class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="rule"><h3>Dwubój <span>przerwa 2:00</span></h3>
+      <ul><li><div>Power Clean <b>5×3 @ 70%</b></div></li></ul></div>
+    </div>
+    <div class="seg" style="--n:8;--c:var(--superset)">
+      <div class="cells" aria-hidden="true"><span class="pair"><i></i><i></i></span><span class="pair"><i></i><i></i></span><span class="pair"><i></i><i></i></span><span class="pair"><i></i><i></i></span></div>
+      <div class="rule"><h3>Siła <span>przerwa 3:00</span></h3><p class="ssl">Superseria</p>
+      <ul><li><div>Back Squat <b>4×5 @ 75%</b></div><img src="assets/exercises/back-squat.webp" alt="Ilustracja: przysiad ze sztangą na plecach" width="512" height="512"></li><li class="b2"><div>Box Jump <b>4×4</b></div></li></ul></div>
+    </div>
+    <div class="seg" style="--n:6;--c:var(--superset)">
+      <div class="cells" aria-hidden="true"><span class="pair"><i></i><i></i></span><span class="pair"><i></i><i></i></span><span class="pair"><i></i><i></i></span></div>
+      <div class="rule"><h3>Akcesoria <span>przerwa 1:15</span></h3><p class="ssl">Superseria</p>
+      <ul><li><div>Nordic Hamstring Curl <b>3×5</b></div></li><li class="b2"><div>Copenhagen Plank <b>3×20 s na stronę</b></div></li></ul></div>
+    </div>
+    <div class="seg" style="--n:6;--c:var(--text-2)">
+      <div class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="rule"><h3>Kondycja <span>przerwa 1:30</span></h3>
+      <ul><li><div>Sled Push <b>6×20 m</b></div></li></ul></div>
+    </div>
+  </div>
+  <div class="foot"><span class="st t"><i></i>bloki i superserie: build testowy</span><span class="st g"><i></i>plan startowy: gotowe w kodzie, przed wydaniem</span><span class="cap">podgląd: plan z blokami</span></div>
+</section>
+
+<section class="band w" id="trening">
+  <div class="hd"><h2>Ostatni wynik masz przed oczami</h2><div><p>Power Clean, blok Dwubój. Odhacz czwartą serię, a przerwa niżej ruszy od nowa.</p><span class="st t"><i></i>build testowy</span></div></div>
+  <div role="group" aria-label="Podgląd wierszy serii Power Clean">
+    <div class="set h" aria-hidden="true"><span>#</span><span class="pz">POPRZ.</span><span>KG</span><span>POWT.</span><span></span></div>
+    <div class="set r done"><span class="n">3</span><span class="p">67,5×3</span><span class="v">70</span><span class="v">3</span><span class="k"><svg role="img" aria-label="zrobiona"><use href="#ok"/></svg></span></div>
+    <div class="set r" id="s4"><span class="n">4</span><span class="p">67,5×3</span><span class="v">70</span><span class="v">3</span><span class="k" id="k4"><svg aria-hidden="true"><use href="#ok"/></svg></span></div>
+  </div>
+  <div class="under"><p>POPRZ. to wynik tej samej serii z poprzedniego treningu. Nie szukasz go w historii, jest w wierszu, który właśnie wypełniasz.</p><p class="cap">podgląd: aktywny trening</p></div>
+</section>
+
+<section class="band w rest">
+  <div class="g">
+    <div class="big" id="big" role="timer" aria-label="Pozostała przerwa">1:12</div>
+    <div class="tx">
+      <h2>Przerwa ma godzinę końca, nie stoper</h2>
+      <p>Kilov zapisuje, o której przerwa się kończy, i odejmuje od tego bieżącą godzinę. Dlatego po odblokowaniu telefonu wynik się zgadza.</p>
+      <dl class="calc"><div><dt>koniec przerwy</dt><dd id="c-e">18:04:00</dd></div><div><dt>teraz</dt><dd id="c-n">18:02:48</dd></div><div><dt>zostało</dt><dd id="c-l">1:12</dd></div></dl>
+      <div class="ctl" id="ctl" hidden><button data-a="p">Wstrzymaj</button><button data-a="-15" aria-label="Odejmij 15 sekund">−15s</button><button data-a="15" aria-label="Dodaj 15 sekund">+15s</button><button data-a="s" class="m">Pomiń</button></div>
+      <p class="cap" style="font-size:14px">podgląd: licznik przerwy, build testowy</p>
+    </div>
+  </div>
+  <div class="bar" aria-hidden="true"><b id="bar"></b></div>
+</section>
+
+<section class="band off">
+  <h2>Brak zasięgu niczego nie psuje</h2>
+  <div><p>Seria zapisuje się w bazie w telefonie w chwili odhaczenia. Aplikacja nie czeka na sieć, bo jej nie potrzebuje.</p><span class="st t" style="margin-top:14px"><i></i>build testowy</span></div>
+</section>
+
+<section class="band w" id="klub">
+  <p class="file" aria-label="Przykładowa nazwa pliku: sila-motoryka.kilov.json">sila-motoryka<wbr><span>.kilov.json</span></p>
+  <div class="hd"><h2>Jeden plan dla całej drużyny</h2><p>Trener układa plan raz i wysyła plik, choćby na grupie. Zawodnik otwiera go w Kilov, widzi podgląd i importuje. Jego dotychczasowe plany zostają.</p></div>
+  <div class="club">
+    <dl><div><dt>plik</dt><dd>1</dd></div><div><dt>kont</dt><dd>0</dd></div><div><dt>serwerów</dt><dd>0</dd></div></dl>
+    <div class="t"><p>Brakujące ćwiczenia trenera tworzą się przy imporcie jako własne.</p><span class="st g"><i></i>gotowe w kodzie, przed wydaniem</span></div>
+  </div>
+</section>
+
+<section class="band" id="dane">
+  <div class="hd"><h2>Przychodzisz z historią, wychodzisz z kopią</h2><div><span class="st g"><i></i>gotowe w kodzie, przed wydaniem</span></div></div>
+  <div class="data">
+    <figure>
+      <div class="imp" role="img" aria-label="Podgląd importu z Hevy na przykładowych danych: 96 treningów, 1728 serii, 31 znanych ćwiczeń, 4 nowe własne."><div aria-hidden="true"><h3>96 treningów · 1 728 serii</h3><p>od 3 lut do 12 gru</p><div class="kv"><span>Ćwiczenia, które już masz</span><b>31</b></div><div class="kv"><span>Wrócą z usuniętych</span><b>0</b></div><div class="kv"><span>Nowe własne ćwiczenia</span><b>4</b></div><div class="b">Importuj</div></div></div>
+      <figcaption class="cap">podgląd: import z Hevy, przykładowe dane</figcaption>
+    </figure>
+    <div class="tx"><p><strong>Przejście z Hevy.</strong> Eksportujesz treningi do pliku CSV i wczytujesz go w Kilov. Historia i poprzednie wyniki są na miejscu od pierwszego treningu.</p><p><strong>Kopia w jednym pliku.</strong> Pełną kopię danych zapisujesz do JSON i trzymasz, gdzie chcesz. Z tego pliku przywrócisz dane, na przykład po zmianie telefonu.</p><p><strong>Bez konta.</strong> Nie ma rejestracji ani logowania. Dane treningowe zostają w telefonie.</p></div>
+  </div>
+  <div class="cat">
+    <div class="n"><b>164</b><p>ćwiczenia w katalogu, 6 typów pomiaru, własne ćwiczenia bez limitu</p></div>
+    <figure><img src="assets/exercises/bench-press.webp" alt="Ilustracja: wyciskanie leżąc" width="512" height="512"><figcaption>Bench Press<span>ciężar × powt.</span></figcaption></figure>
+    <figure><img src="assets/exercises/pull-up.webp" alt="Ilustracja: podciąganie na drążku" width="512" height="512"><figcaption>Pull-Up<span>powtórzenia</span></figcaption></figure>
+    <figure><img src="assets/exercises/trap-bar-deadlift.webp" alt="Ilustracja: martwy ciąg ze sztangą trapezową" width="512" height="512"><figcaption>Trap Bar Deadlift<span>ciężar × powt.</span></figcaption></figure>
+    <figure><img src="assets/exercises/farmers-carry.webp" alt="Ilustracja: spacer farmera z hantlami" width="512" height="512"><figcaption>Farmer’s Carry<span>ciężar i dystans</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="band w" id="dalej">
+  <div class="hd"><h2>Co dalej</h2></div>
+  <ol class="next">
+    <li><b>1</b><h3>Treningi</h3><p>Faza 1 jest w czterotygodniowej walidacji: prawdziwe treningi na iPhonie autora.</p><span class="st t"><i></i>build testowy</span></li>
+    <li><b>1.5</b><h3>Tydzień, pliki, dane</h3><p>Kod gotowy, ale jeszcze niesprawdzony na telefonie. Potem TestFlight.</p><span class="st g"><i></i>gotowe w kodzie, przed wydaniem</span></li>
+    <li><b>2A</b><h3>Żywienie</h3><p>Dziennik jedzenia obok treningów.</p><span class="st p"><i></i>w planach</span></li>
+  </ol>
+</section>
+
+<section class="band" id="pytania">
+  <div class="hd"><h2>Pytania</h2></div>
+  <div class="faq">
+    <details open><summary>Czy mogę już zainstalować Kilov?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></summary><p>Nie. W App Store jeszcze go nie ma, a pierwszym krokiem będzie TestFlight. Napisz, jeśli chcesz wtedy dostać wiadomość.</p></details>
+    <details open><summary>Co z Androidem?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></summary><p>Kod jest ten sam, ale testy na fizycznym telefonie z Androidem dopiero przed nami.</p></details>
+    <details><summary>Ile to będzie kosztować?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></summary><p>Cena jest nieustalona. Założenie projektu to brak opłat za podstawowe logowanie treningów i własne ćwiczenia.</p></details>
+    <details><summary>Gdzie są moje dane?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></summary><p>Dane treningowe zostają w telefonie. Kilov działa bez konta i bez internetu.</p></details>
+    <details><summary>Kto to robi?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></summary><p>Dominik Szczepański, z agentami AI. Kilov powstaje także jako praca licencjacka.</p></details>
+  </div>
+</section>
+<div class="end"><a class="cta" href="mailto:kontakt@dszczepanski.dev?subject=Kilov%3A%20chc%C4%99%20testowa%C4%87">Napisz w sprawie testów<svg aria-hidden="true"><use href="#go"/></svg></a></div>
+</main>
+<footer><span>Kilov. Offline-first dziennik treningowy.</span><a href="mailto:kontakt@dszczepanski.dev?subject=Kilov">kontakt@dszczepanski.dev</a><a href="https://dszczepanski.dev">dszczepanski.dev</a></footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* tydzień: dzień podmienia odczyt pod wykresem, drugie kliknięcie wraca do sumy */
+const lbl=$('#lbl'),eq=$('#eq'),L=lbl.textContent,E=eq.innerHTML,days=$$('.day');
+days.forEach(b=>{b.setAttribute('aria-pressed','false');b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';days.forEach(d=>d.setAttribute('aria-pressed',on&&d===b));lbl.textContent=on?b.dataset.l:L;eq.innerHTML=on?b.dataset.e:E}});
+/* przerwa: zapisana godzina końca minus teraz */
+const two=n=>String(n).padStart(2,'0'),clk=t=>{const d=new Date(t);return[d.getHours(),d.getMinutes(),d.getSeconds()].map(two).join(':')};
+const shift=new Date().setHours(18,2,48,0)-Date.now(),now=()=>Date.now()+shift; /* w podglądzie jest zawsze pora treningu */
+let ends=now()+72e3,dur=120,pau=null;const ctl=$('#ctl'),P=ctl.querySelector('[data-a=p]');ctl.hidden=false;
+const start=s=>{ends=now()+s*1e3;dur=s;pau=null;draw()};
+function draw(){const ms=pau??Math.max(0,ends-now()),s=Math.ceil(ms/1e3),t=Math.floor(s/60)+':'+two(s%60);$('#big').textContent=t;$('#c-l').textContent=ms?t:'przerwa skończona';$('#c-n').textContent=clk(now());$('#c-e').textContent=pau===null?clk(ends):'wstrzymana';$('#bar').style.width=Math.min(100,ms/dur/10)+'%';P.textContent=pau===null?'Wstrzymaj':'Wznów'}
+ctl.onclick=e=>{const a=e.target.dataset.a;if(!a)return;const over=pau===null&&ends<=now();if(a==='p'){if(over)return;if(pau===null)pau=ends-now();else{ends=now()+pau;pau=null}}else if(a==='s'){ends=now();pau=null}else{const n=+a;if(over){if(n>0)start(n)}else if(pau!==null)pau=Math.max(0,pau+n*1e3);else ends=Math.max(now(),ends+n*1e3);dur=Math.max(15,dur+(over?0:n))}draw()};
+setInterval(draw,250);draw();
+/* odhaczenie serii 4 startuje przerwę bloku 2:00 */
+const row=$('#s4'),k=$('#k4'),b=document.createElement('button');b.className='k';b.innerHTML=k.innerHTML;b.setAttribute('aria-label','Odhacz serię 4');b.setAttribute('aria-pressed','false');k.replaceWith(b);
+b.onclick=()=>{const on=row.classList.toggle('done');b.setAttribute('aria-pressed',on);on?start(120):(ends=now(),pau=null,draw())};
+const nav=$$('header nav a'),io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)nav.forEach(a=>a.getAttribute('href')==='#'+e.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}),{rootMargin:'-35% 0px -60% 0px'});
+$$('main>section[id]').forEach(s=>io.observe(s));
+})();
+</script>
+</body>
+</html>

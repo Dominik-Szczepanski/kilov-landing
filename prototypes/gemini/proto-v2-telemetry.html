@@ -1,0 +1,1762 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kilov — v2 Athletic Performance / Telemetry</title>
+  <style>
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("assets/fonts/PlusJakartaSans_400Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("assets/fonts/PlusJakartaSans_500Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("assets/fonts/PlusJakartaSans_600SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("assets/fonts/PlusJakartaSans_700Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #ECEFF4;
+      --surface: #FFFFFF;
+      --surface-muted: rgba(13, 16, 23, 0.045);
+      --text: #0D1017;
+      --text-secondary: #434A58;
+      --text-muted: #646D7E;
+      --border: rgba(13, 16, 23, 0.09);
+      --border-strong: rgba(13, 16, 23, 0.16);
+
+      --accent: #0066FF;
+      --accent-hover: #0052CC;
+      --accent-surface: rgba(0, 102, 255, 0.08);
+      --accent-border: rgba(0, 102, 255, 0.25);
+      --accent-ink: #FFFFFF;
+
+      --success: #1F7A5C;
+      --success-text: #145D44;
+      --success-surface: rgba(31, 122, 92, 0.09);
+      --success-border: rgba(31, 122, 92, 0.28);
+
+      --superset: #4B57D1;
+      --superset-surface: rgba(75, 87, 209, 0.09);
+      --superset-border: rgba(75, 87, 209, 0.30);
+
+      --warmup: #C26A00;
+      --warmup-text: #8F4D00;
+      --warmup-surface: rgba(245, 158, 11, 0.13);
+      --warmup-border: rgba(194, 106, 0, 0.28);
+
+      --r-sm: 10px;
+      --r-md: 14px;
+      --r-lg: 20px;
+      --r-pill: 999px;
+
+      --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --max: 1360px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    ::selection {
+      background: rgba(0, 102, 255, 0.16);
+      color: var(--text);
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    :target { scroll-margin-top: 76px; }
+
+    .skip-link {
+      position: absolute;
+      left: 12px;
+      top: -64px;
+      z-index: 200;
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 16px;
+      border-radius: var(--r-sm);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Full-width Athletic Telemetry Top Bar (no floating glass pill) */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .topbar-inner {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.025em;
+      flex-shrink: 0;
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+    }
+    .nav-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .nav-list a:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--r-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 0;
+      transition: background-color 150ms var(--ease);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-compact {
+      min-height: 38px;
+      padding: 0 14px;
+      font-size: 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Status badges — distinct icon + text label */
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--r-sm);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      max-width: 100%;
+    }
+    .status-tag svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .st-test {
+      background: var(--success-surface);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+    .st-code {
+      background: var(--superset-surface);
+      border-color: var(--superset-border);
+      color: var(--superset);
+    }
+    .st-plan {
+      background: var(--bg);
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .tags-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Full-width alternating surface bands */
+    .band {
+      width: 100%;
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .band-white { background: var(--surface); }
+    .band-bg { background: var(--bg); }
+
+    h1, h2, h3 {
+      margin: 0;
+      color: var(--text);
+      font-weight: 700;
+      text-wrap: balance;
+    }
+    h1 {
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+    }
+    h2 {
+      font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+    h3 {
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    p { margin: 0; color: var(--text-secondary); }
+
+    /* 1 & 2. OPENING BAND: HERO + TELEMETRY WEEK VISIBLE IN FIRST VIEWPORT */
+    .hero-band {
+      padding: 34px 0 44px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 28px;
+    }
+    .hero-copy-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .hero-desc {
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 48ch;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .hero-cta-note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .hero-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .kpi-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-num {
+      font-size: clamp(1.75rem, 2.5vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--text);
+    }
+    .kpi-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Telemetry Week Panel — TWO STRICTLY SEPARATE TRACKS (no shared axis!) */
+    .telemetry-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .tp-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tp-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tp-headline {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .tp-readout-group {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .tp-big-au {
+      font-size: clamp(2rem, 3vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--success-text);
+    }
+    .tp-big-unit {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+    .tp-big-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 3px;
+    }
+
+    /* Track 1: Off-gym AU Bar Chart on its own 0-800 AU axis */
+    .track-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: var(--bg);
+      padding: 14px 16px;
+    }
+    .track-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-bottom: 12px;
+    }
+    .track-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .track-axis-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .au-chart-wrap {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 8px;
+      align-items: end;
+    }
+    .au-y-axis {
+      height: 148px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-right: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-right: 1px solid var(--border-strong);
+    }
+    .au-cols {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+      height: 148px;
+      background-image: linear-gradient(to top, var(--border) 1px, transparent 1px);
+      background-size: 100% 37px;
+    }
+    .au-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      padding: 0 2px;
+      border: 0;
+      background: transparent;
+      border-radius: var(--r-sm);
+      transition: background-color 140ms var(--ease);
+    }
+    .au-col:hover, .au-col.is-active {
+      background: rgba(0, 102, 255, 0.06);
+    }
+    .au-val-top {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--success-text);
+      line-height: 1;
+    }
+    .au-val-empty {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .au-bar {
+      width: 100%;
+      max-width: 48px;
+      border-radius: 8px 8px 3px 3px;
+      background: var(--success);
+      transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+    }
+    .au-col.is-active .au-bar {
+      background: var(--success-text);
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+    .au-col-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.15;
+    }
+    .au-col-sub small {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Track 2: Separate Gym Track (minutes + sets, NO sRPE / NO AU) */
+    .gym-track-cols {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      padding-left: 52px;
+    }
+    .gym-slot {
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 3px;
+      min-height: 66px;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    .gym-slot.is-gym {
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+    .gym-slot.is-empty {
+      background: transparent;
+      border-style: dashed;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+    .gym-slot.is-active {
+      border-color: var(--accent);
+      background: var(--accent-surface);
+    }
+    .gym-slot.is-active .slot-sub {
+      color: var(--text-secondary);
+    }
+    .slot-day {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .slot-main {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .slot-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .tp-inspector {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 12px 14px;
+      border-radius: var(--r-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .tp-inspector strong { color: var(--text); }
+    .tp-footnote {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 16px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* 3. PLAN W BLOKACH — HORIZONTAL SESSION FLOW TIMELINE */
+    .band-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px 32px;
+      margin-bottom: 28px;
+    }
+    .band-head-left {
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .timeline-axis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      position: relative;
+    }
+    .stage-node {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stage-node.is-warm {
+      background: #FFFBF4;
+      border-color: var(--warmup-border);
+    }
+    .stage-node.is-ss {
+      border-color: var(--superset-border);
+      background: #F8F8FE;
+    }
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stage-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stage-node.is-warm .stage-name { color: var(--warmup-text); }
+    .stage-rest {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .stage-ss-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      background: var(--superset-surface);
+      border: 1px solid var(--superset-border);
+      color: var(--superset);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .stage-ex-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage-ex {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .stage-ex-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .stage-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 3px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .stage-ex-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .stage-ex-spec {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .preview-caption {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 4. W TRAKCIE TRENINGU — ZOOMED UI CUTOUTS (NO PHONES!) */
+    .cutouts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .cutout-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .cutout-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cutout-ex {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cutout-ex img {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--r-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px;
+      object-fit: contain;
+    }
+    .cutout-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cut-row {
+      display: grid;
+      grid-template-columns: 36px 1.25fr 84px 72px 44px;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+    }
+    .cut-head {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding-top: 0;
+    }
+    .cut-data {
+      background: var(--bg);
+      border-color: var(--border);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .cut-data.is-done {
+      background: var(--success-surface);
+      border-color: var(--success-border);
+    }
+    .cut-num-cell {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cut-num-cell.is-ghost {
+      color: var(--text-muted);
+      font-weight: 500;
+      border-style: dashed;
+    }
+    .cut-check {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+    .cut-data.is-done .cut-check {
+      background: var(--success);
+      border-color: var(--success);
+      color: var(--surface);
+    }
+
+    /* Standalone Zoomed Rest Timer Cutout */
+    .timer-cutout {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .timer-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .timer-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .timer-big {
+      font-size: clamp(2.5rem, 4vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--accent);
+    }
+    .timer-big.is-paused { color: var(--text-secondary); }
+    .timer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .t-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .t-btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .timer-bar {
+      height: 5px;
+      background: var(--bg);
+    }
+    .timer-bar-fill {
+      height: 100%;
+      width: 74%;
+      background: var(--accent);
+      transition: width 200ms var(--ease);
+    }
+    .offline-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .offline-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 16px 18px;
+    }
+    .offline-tile strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .offline-tile span {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Catalog Strip (4 more real illustrations) */
+    .catalog-band-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cat-card img {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--r-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* 5 & 6. CLUB & DATA FULL-WIDTH SPLIT */
+    .dual-band {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .spec-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--r-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .flow-arrow { color: var(--text-muted); font-weight: 700; }
+
+    /* 7. ROADMAP TRACK */
+    .phase-track {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .phase-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 8. FAQ 2-COLUMN GRID + FOOTER */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .faq-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+    }
+    .faq-card summary {
+      list-style: none;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .faq-card summary::-webkit-details-marker { display: none; }
+    .faq-card p {
+      padding: 0 20px 18px;
+      font-size: 14.5px;
+    }
+    .faq-chev {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 180ms var(--ease);
+    }
+    .faq-card[open] .faq-chev { transform: rotate(180deg); }
+
+    footer.site-footer {
+      background: var(--bg);
+      padding: 32px 0 44px;
+    }
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 24px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links a {
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--border-strong);
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .hero-grid { grid-template-columns: minmax(0, 1fr); }
+      .timeline-axis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cutouts-grid { grid-template-columns: minmax(0, 1fr); }
+      .catalog-band-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .nav-list { display: none; }
+      .dual-band, .phase-track, .faq-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 580px) {
+      .container { padding: 0 16px; }
+      .band { padding: 40px 0; }
+      .hero-band { padding: 20px 0 32px; }
+      .hero-copy, .telemetry-panel, .cutout-card, .spec-panel { padding: 18px; }
+      .hero-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .kpi-num { font-size: 1.5rem; }
+      .au-chart-wrap { grid-template-columns: 32px minmax(0, 1fr); gap: 4px; }
+      .au-y-axis { font-size: 10px; padding-right: 4px; }
+      .au-cols { gap: 3px; }
+      .au-val-top { font-size: 10px; }
+      .au-col-sub { font-size: 11px; }
+      .au-col-sub small { display: none; }
+      .gym-track-cols { padding-left: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .gym-slot.is-empty { min-height: 44px; padding: 6px; }
+      .timeline-axis, .catalog-band-grid, .offline-strip { grid-template-columns: minmax(0, 1fr); }
+      .cut-row { grid-template-columns: 24px 1fr 56px 46px 34px; gap: 6px; padding: 6px; }
+      .cut-num-cell { font-size: 13px; padding: 5px 4px; }
+      .cut-check { width: 32px; height: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#tresc">Przejdź do treści</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#start">
+        <img src="assets/icon-128.png" alt="Ikona aplikacji Kilov" width="28" height="28" />
+        <span>Kilov</span>
+      </a>
+      <nav aria-label="Nawigacja główna">
+        <ul class="nav-list">
+          <li><a href="#tydzien">Tydzień</a></li>
+          <li><a href="#plan">Przebieg sesji</a></li>
+          <li><a href="#trening">W trakcie</a></li>
+          <li><a href="#klub">Klub i dane</a></li>
+          <li><a href="#status">Etapy</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <a class="btn-primary btn-compact" href="mailto:kontakt@dszczepanski.dev?subject=Kilov%20%E2%80%94%20testy%20i%20pytanie">Kontakt (e-mail)</a>
+    </div>
+  </header>
+
+  <main id="tresc">
+    <!-- 1 & 2. OPENING TELEMETRY BAND: HERO + TYDZIEŃ ZAWODNIKA ABOVE THE FOLD -->
+    <section id="start" class="hero-band">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-copy-top">
+              <h1>Dziennik treningowy dla zawodników, którzy realizują plan trenera.</h1>
+              <p class="hero-desc">
+                Siłownia, kondycja i dzień meczowy w jednym tygodniu. Offline-first dziennik (Expo / React Native, SQLite) bez subskrypcji za własne ćwiczenia i bez sztucznego mieszania miar obciążenia.
+              </p>
+              <span class="status-tag st-test">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+                W testach na siłowni. Najpierw iPhone.
+              </span>
+              <div class="hero-cta-row">
+                <a class="btn-primary" href="mailto:kontakt@dszczepanski.dev?subject=Kilov%20%E2%80%94%20zainteresowanie%20TestFlight">
+                  Napisz o testy TestFlight
+                </a>
+                <span class="hero-cta-note">Brak App Store i Google Play na tym etapie</span>
+              </div>
+            </div>
+
+            <div class="hero-kpi-strip num">
+              <div class="kpi-cell">
+                <span class="kpi-num">164</span>
+                <span class="kpi-lbl">ćwiczenia w katalogu</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num">6</span>
+                <span class="kpi-lbl">typów pomiaru</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-num">∞</span>
+                <span class="kpi-lbl">własnych ćwiczeń</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. TYDZIEŃ ZAWODNIKA (Dual separate tracks: AU bar chart + separate gym track) -->
+          <div id="tydzien" class="telemetry-panel" role="region" aria-label="Tydzień zawodnika — obciążenie poza siłownią i ścieżka siłowni">
+            <div class="tp-header">
+              <div class="tp-title-group">
+                <h2 class="tp-headline">Tydzień zawodnika · dwie osobne skale</h2>
+                <span class="status-tag st-code" style="align-self:flex-start">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  gotowe w kodzie, przed wydaniem
+                </span>
+              </div>
+              <div class="tp-readout-group num">
+                <div>
+                  <span class="tp-big-au">1380</span><span class="tp-big-unit">AU</span>
+                  <span class="tp-big-sub">poza siłownią (min × sRPE)</span>
+                </div>
+                <div>
+                  <span class="tp-big-au" style="color:var(--text)">34</span><span class="tp-big-unit">serie</span>
+                  <span class="tp-big-sub">siłownia · 130 min (bez sRPE)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- TRACK 1: AU ONLY FOR OFF-GYM ACTIVITIES -->
+            <div class="track-box">
+              <div class="track-meta">
+                <span class="track-title">Obciążenie poza siłownią (minuty × sRPE)</span>
+                <span class="track-axis-note num">Oś: 0–800 AU · siłownia pominięta na tej osi</span>
+              </div>
+              <div class="au-chart-wrap num">
+                <div class="au-y-axis" aria-hidden="true">
+                  <span>800</span>
+                  <span>600</span>
+                  <span>400</span>
+                  <span>200</span>
+                  <span>0</span>
+                </div>
+                <div class="au-cols">
+                  <button type="button" class="au-col" data-day-pick="pn" aria-label="Poniedziałek: siłownia, brak skali AU">
+                    <span class="au-val-empty">—</span>
+                    <span class="au-col-sub">Pn</span>
+                  </button>
+                  <button type="button" class="au-col" data-day-pick="wt" aria-label="Wtorek: rugby, 90 min razy sRPE 6, 540 AU">
+                    <span class="au-val-top">540</span>
+                    <span class="au-bar" style="height: 78px;"></span>
+                    <span class="au-col-sub">Wt<small>rugby</small></span>
+                  </button>
+                  <button type="button" class="au-col" data-day-pick="sr" aria-label="Środa: wolne">
+                    <span class="au-val-empty">—</span>
+                    <span class="au-col-sub">Śr</span>
+                  </button>
+                  <button type="button" class="au-col" data-day-pick="czw" aria-label="Czwartek: siłownia, brak skali AU">
+                    <span class="au-val-empty">—</span>
+                    <span class="au-col-sub">Czw</span>
+                  </button>
+                  <button type="button" class="au-col" data-day-pick="pt" aria-label="Piątek: bieg, 30 min razy sRPE 4, 120 AU">
+                    <span class="au-val-top">120</span>
+                    <span class="au-bar" style="height: 20px;"></span>
+                    <span class="au-col-sub">Pt<small>bieg</small></span>
+                  </button>
+                  <button type="button" class="au-col is-active" data-day-pick="sob" aria-label="Sobota: mecz, 80 min razy sRPE 9, 720 AU">
+                    <span class="au-val-top">720</span>
+                    <span class="au-bar" style="height: 102px;"></span>
+                    <span class="au-col-sub">Sob<small>mecz</small></span>
+                  </button>
+                  <button type="button" class="au-col" data-day-pick="nd" aria-label="Niedziela: wolne">
+                    <span class="au-val-empty">—</span>
+                    <span class="au-col-sub">Nd</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TRACK 2: GYM TRACK (SEPARATE AXIS — TIME & SETS ONLY) -->
+            <div class="track-box">
+              <div class="track-meta">
+                <span class="track-title">Osobna ścieżka: Siłownia (czas i wykonane serie)</span>
+                <span class="track-axis-note">Treningi siłowe nie mają sRPE ani AU</span>
+              </div>
+              <div class="gym-track-cols num">
+                <button type="button" class="gym-slot is-gym" data-day-pick="pn">
+                  <span class="slot-day">Pn</span>
+                  <span class="slot-main">70 min</span>
+                  <span class="slot-sub">18 serii</span>
+                </button>
+                <button type="button" class="gym-slot is-empty" data-day-pick="wt">
+                  <span class="slot-day">Wt</span>
+                  <span class="slot-sub">rugby (AU)</span>
+                </button>
+                <button type="button" class="gym-slot is-empty" data-day-pick="sr">
+                  <span class="slot-day">Śr</span>
+                  <span class="slot-sub">wolne</span>
+                </button>
+                <button type="button" class="gym-slot is-gym" data-day-pick="czw">
+                  <span class="slot-day">Czw</span>
+                  <span class="slot-main">60 min</span>
+                  <span class="slot-sub">16 serii</span>
+                </button>
+                <button type="button" class="gym-slot is-empty" data-day-pick="pt">
+                  <span class="slot-day">Pt</span>
+                  <span class="slot-sub">bieg (AU)</span>
+                </button>
+                <button type="button" class="gym-slot is-empty is-active" data-day-pick="sob">
+                  <span class="slot-day">Sob</span>
+                  <span class="slot-sub">mecz (AU)</span>
+                </button>
+                <button type="button" class="gym-slot is-empty" data-day-pick="nd">
+                  <span class="slot-day">Nd</span>
+                  <span class="slot-sub">wolne</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tp-inspector num" id="v2-inspector" aria-live="polite">
+              <span><strong data-v2-day>Sobota · Mecz</strong> — <span data-v2-detail>80 min × sRPE 9 = 720 AU (najwyższe obciążenie tygodnia poza siłownią)</span></span>
+              <span style="color:var(--text-muted); font-size:12.5px">Kliknij dzień, aby podejrzeć</span>
+            </div>
+
+            <div class="tp-footnote num">
+              <span>przykładowy tydzień · poza siłownią: Wt 540 + Pt 120 + Sob 720 = 1380 AU</span>
+              <span>siłownia: Pn 70 min (18 serii) + Czw 60 min (16 serii)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PLAN W BLOKACH — HORIZONTAL SESSION TIMELINE AXIS -->
+    <section id="plan" class="band band-white">
+      <div class="container">
+        <div class="band-head">
+          <div class="band-head-left">
+            <h2>Przebieg sesji w blokach: „Dzień A · Nogi i moc”</h2>
+            <div class="tags-inline">
+              <span class="status-tag st-test">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+                bloki i superserie: build testowy
+              </span>
+              <span class="status-tag st-code">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                gotowy plan startowy: gotowe w kodzie, przed wydaniem
+              </span>
+            </div>
+            <p>
+              Fragment planu startowego „Siła + Motoryka”. Każdy blok ma własny charakter, domyślną przerwę i obsługę superserii: od mobilności po ciężki dwubój i sanki.
+            </p>
+          </div>
+          <div class="num" style="text-align:right">
+            <div style="font-size:28px; font-weight:700; letter-spacing:-0.03em; line-height:1">5 bloków · 18 serii</div>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px">poniedziałkowa sesja · ok. 70 min</div>
+          </div>
+        </div>
+
+        <div class="timeline-axis" role="region" aria-label="Oś przebiegu sesji Dzień A · Nogi i moc">
+          <article class="stage-node is-warm">
+            <div class="stage-top">
+              <h3 class="stage-name">Rozgrzewka</h3>
+              <span class="stage-rest num">przerwa 0:30</span>
+            </div>
+            <ul class="stage-ex-list num">
+              <li class="stage-ex">
+                <div class="stage-ex-title">Jump Rope</div>
+                <div class="stage-ex-spec">3 min</div>
+              </li>
+              <li class="stage-ex">
+                <div class="stage-ex-row">
+                  <img class="stage-thumb" src="assets/exercises/cossack-squat.webp" alt="Ilustracja Cossack Squat" width="40" height="40" />
+                  <div>
+                    <div class="stage-ex-title">Cossack Squat</div>
+                    <div class="stage-ex-spec">2×6 na stronę</div>
+                  </div>
+                </div>
+              </li>
+              <li class="stage-ex">
+                <div class="stage-ex-title">Pogo Jump</div>
+                <div class="stage-ex-spec">2×15</div>
+              </li>
+            </ul>
+          </article>
+
+          <article class="stage-node">
+            <div class="stage-top">
+              <h3 class="stage-name">Dwubój</h3>
+              <span class="stage-rest num">przerwa 2:00</span>
+            </div>
+            <ul class="stage-ex-list num">
+              <li class="stage-ex">
+                <div class="stage-ex-title">Power Clean</div>
+                <div class="stage-ex-spec">5×3 @ 70%</div>
+                <div style="font-size:12px; color:var(--text-muted)">Szybkość i technika przed ciężarem · np. 70 kg</div>
+              </li>
+            </ul>
+          </article>
+
+          <article class="stage-node is-ss">
+            <div class="stage-top">
+              <h3 class="stage-name">Siła</h3>
+              <span class="stage-rest num">po rundzie 3:00</span>
+            </div>
+            <span class="stage-ss-badge">Superseria A</span>
+            <ul class="stage-ex-list num">
+              <li class="stage-ex">
+                <div class="stage-ex-row">
+                  <img class="stage-thumb" src="assets/exercises/back-squat.webp" alt="Ilustracja Back Squat" width="40" height="40" />
+                  <div>
+                    <div class="stage-ex-title">Back Squat</div>
+                    <div class="stage-ex-spec">4×5 @ 75%</div>
+                  </div>
+                </div>
+              </li>
+              <li class="stage-ex">
+                <div class="stage-ex-title">Box Jump</div>
+                <div class="stage-ex-spec">4×4</div>
+              </li>
+            </ul>
+          </article>
+
+          <article class="stage-node is-ss">
+            <div class="stage-top">
+              <h3 class="stage-name">Akcesoria</h3>
+              <span class="stage-rest num">po rundzie 1:15</span>
+            </div>
+            <span class="stage-ss-badge">Superseria A</span>
+            <ul class="stage-ex-list num">
+              <li class="stage-ex">
+                <div class="stage-ex-title">Nordic Hamstring Curl</div>
+                <div class="stage-ex-spec">3×5</div>
+              </li>
+              <li class="stage-ex">
+                <div class="stage-ex-title">Copenhagen Plank</div>
+                <div class="stage-ex-spec">3×20 s na stronę</div>
+              </li>
+            </ul>
+          </article>
+
+          <article class="stage-node">
+            <div class="stage-top">
+              <h3 class="stage-name">Kondycja</h3>
+              <span class="stage-rest num">przerwa 1:30</span>
+            </div>
+            <ul class="stage-ex-list num">
+              <li class="stage-ex">
+                <div class="stage-ex-title">Sled Push</div>
+                <div class="stage-ex-spec">6×20 m</div>
+                <div style="font-size:12px; color:var(--text-muted)">Pomiar ciężar × dystans</div>
+              </li>
+            </ul>
+          </article>
+        </div>
+        <p class="preview-caption">podgląd · oś przebiegu sesji na podstawie planu „Siła + Motoryka”</p>
+      </div>
+    </section>
+
+    <!-- 4. W TRAKCIE TRENINGU — ZOOMED UI FRAGMENTS (NO PHONE FRAMES) -->
+    <section id="trening" class="band band-bg">
+      <div class="container">
+        <div class="band-head">
+          <div class="band-head-left">
+            <h2>W trakcie treningu: liczy się szybkość pod sztangą.</h2>
+            <span class="status-tag st-test" style="align-self:flex-start">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+              build testowy
+            </span>
+            <p>
+              Zamiast pełnych ekranów widzisz dwa kluczowe wycinki z aktywnej sesji: wiersze serii z pamięcią POPRZ. oraz licznik przerwy zakotwiczony do zapisanej godziny końca.
+            </p>
+          </div>
+        </div>
+
+        <div class="cutouts-grid">
+          <!-- Cutout 1: Set Rows + POPRZ. -->
+          <div class="cutout-card" role="region" aria-label="Wycinek interfejsu: wiersze serii Back Squat z kolumną POPRZ.">
+            <div class="cutout-head">
+              <div class="cutout-ex">
+                <img src="assets/exercises/back-squat.webp" alt="Ilustracja Back Squat" width="52" height="52" />
+                <div>
+                  <h3>Back Squat</h3>
+                  <p class="num" style="font-size:13.5px">Cel: 4×5 @ 75% · Superseria A z Box Jump</p>
+                </div>
+              </div>
+              <span style="font-size:12.5px; color:var(--text-muted); font-weight:600">podgląd · kliknij ✓</span>
+            </div>
+
+            <div class="cutout-table num">
+              <div class="cut-row cut-head">
+                <span style="text-align:center">#</span>
+                <span>POPRZ.</span>
+                <span style="text-align:center">KG</span>
+                <span style="text-align:center">POWT.</span>
+                <span style="text-align:right">STAN</span>
+              </div>
+
+              <div class="cut-row cut-data is-done" data-v2-row>
+                <span style="text-align:center; font-weight:700; color:var(--warmup-text)">W</span>
+                <span style="color:var(--text-muted)">60 × 5</span>
+                <span class="cut-num-cell">60</span>
+                <span class="cut-num-cell">5</span>
+                <button type="button" class="cut-check" aria-pressed="true" aria-label="Seria rozgrzewkowa wykonana">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+
+              <div class="cut-row cut-data is-done" data-v2-row>
+                <span style="text-align:center; font-weight:700">1</span>
+                <span style="color:var(--text-muted)">102,5 × 5</span>
+                <span class="cut-num-cell">105</span>
+                <span class="cut-num-cell">5</span>
+                <button type="button" class="cut-check" aria-pressed="true" aria-label="Seria 1 wykonana">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+
+              <div class="cut-row cut-data is-done" data-v2-row>
+                <span style="text-align:center; font-weight:700">2</span>
+                <span style="color:var(--text-muted)">102,5 × 5</span>
+                <span class="cut-num-cell">105</span>
+                <span class="cut-num-cell">5</span>
+                <button type="button" class="cut-check" aria-pressed="true" aria-label="Seria 2 wykonana">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+
+              <div class="cut-row cut-data" data-v2-row data-ghost="1">
+                <span style="text-align:center; font-weight:700">3</span>
+                <span style="color:var(--text-muted)">102,5 × 5</span>
+                <span class="cut-num-cell is-ghost">105</span>
+                <span class="cut-num-cell is-ghost">5</span>
+                <button type="button" class="cut-check" aria-pressed="false" aria-label="Odhacz serię 3">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+
+              <div class="cut-row cut-data" data-v2-row data-ghost="1">
+                <span style="text-align:center; font-weight:700">4</span>
+                <span style="color:var(--text-muted)">100 × 5</span>
+                <span class="cut-num-cell is-ghost">105</span>
+                <span class="cut-num-cell is-ghost">5</span>
+                <button type="button" class="cut-check" aria-pressed="false" aria-label="Odhacz serię 4">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cutout 2: Standalone Rest Timer + Offline Local Notes -->
+          <div>
+            <div class="timer-cutout" data-v2-timer data-seconds="134" data-total="180" role="region" aria-label="Wycinek interfejsu: licznik przerwy">
+              <div class="timer-body">
+                <div class="timer-top">
+                  <span style="font-size:12.5px; font-weight:700; color:var(--text-muted)" data-t-label>PRZERWA · Back Squat</span>
+                  <span style="font-size:12.5px; color:var(--text-muted)">podgląd · aktywny stoper</span>
+                </div>
+                <div class="timer-big num" data-t-val>2:14</div>
+                <p class="num" style="font-size:13.5px">
+                  Przerwa liczona do zapisanej godziny końca (<strong>18:47:30</strong>). Po zablokowaniu ekranu lub przełączeniu aplikacji czas zgadza się bez poślizgu.
+                </p>
+                <div class="timer-controls num">
+                  <button type="button" class="t-btn" data-t-pause>Wstrzymaj</button>
+                  <button type="button" class="t-btn" data-t-sub>−15s</button>
+                  <button type="button" class="t-btn" data-t-add>+15s</button>
+                  <button type="button" class="t-btn t-btn-accent" data-t-skip>Pomiń</button>
+                </div>
+              </div>
+              <div class="timer-bar"><div class="timer-bar-fill" data-t-fill></div></div>
+            </div>
+
+            <div class="offline-strip">
+              <div class="offline-tile">
+                <strong>Zapis lokalny (SQLite)</strong>
+                <span>Każda seria zapisuje się w telefonie bez dostępu do sieci i bez konta.</span>
+              </div>
+              <div class="offline-tile">
+                <strong>Kolumna POPRZ.</strong>
+                <span>Pamięta ostatni wynik dla każdego ćwiczenia; puste pola zatwierdzisz jednym kliknięciem.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Additional Real Illustrations from Catalog -->
+        <div class="catalog-band-grid">
+          <div class="cat-card">
+            <img src="assets/exercises/bench-press.webp" alt="Bench Press" width="50" height="50" />
+            <div>
+              <strong style="font-size:14px; display:block">Bench Press</strong>
+              <span class="num" style="font-size:12.5px; color:var(--text-muted)">Dzień B · 4×5 @ 77,5% (82,5 kg)</span>
+            </div>
+          </div>
+          <div class="cat-card">
+            <img src="assets/exercises/pull-up.webp" alt="Pull-Up" width="50" height="50" />
+            <div>
+              <strong style="font-size:14px; display:block">Pull-Up</strong>
+              <span class="num" style="font-size:12.5px; color:var(--text-muted)">Dzień B · superseria A · 4×5–8</span>
+            </div>
+          </div>
+          <div class="cat-card">
+            <img src="assets/exercises/romanian-deadlift.webp" alt="Romanian Deadlift" width="50" height="50" />
+            <div>
+              <strong style="font-size:14px; display:block">Romanian Deadlift</strong>
+              <span style="font-size:12.5px; color:var(--text-muted)">Katalog 164 ćwiczeń · ciężar × powt.</span>
+            </div>
+          </div>
+          <div class="cat-card">
+            <img src="assets/exercises/farmers-carry.webp" alt="Farmer's Carry" width="50" height="50" />
+            <div>
+              <strong style="font-size:14px; display:block">Farmer's Carry</strong>
+              <span style="font-size:12.5px; color:var(--text-muted)">Typ pomiaru: ciężar × dystans</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 & 6. DLA KLUBU + PRZEJŚCIE Z HEVY I TWOJE DANE -->
+    <section id="klub" class="band band-white">
+      <div class="container">
+        <div class="dual-band">
+          <article class="spec-panel">
+            <h2>Dla klubu: jeden plik dla całej drużyny</h2>
+            <span class="status-tag st-code" style="align-self:flex-start">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              gotowe w kodzie, przed wydaniem
+            </span>
+            <p>
+              Trener albo kapitan układa plan raz i wysyła drużynie pojedynczy plik <strong>.kilov.json</strong>. Zero kont, zero serwerów, zero ręcznego przepisywania rozpiski na 15 telefonach.
+            </p>
+            <div class="flow-steps">
+              <span>Plan trenera</span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span>sila-motoryka.kilov.json</span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span>Telefon zawodnika</span>
+            </div>
+          </article>
+
+          <article class="spec-panel">
+            <h2>Przejście z Hevy i pełna kopia JSON</h2>
+            <span class="status-tag st-code" style="align-self:flex-start">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              gotowe w kodzie, przed wydaniem
+            </span>
+            <p>
+              Możesz wczytać swoją dotychczasową historię treningów z pliku CSV wyeksportowanego z Hevy i w każdej chwili zapisać całą lokalną bazę do pliku JSON, bez zakładania konta.
+            </p>
+            <div class="flow-steps">
+              <span>CSV z Hevy</span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span>Import do SQLite</span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span>Kopia zapasowa .json</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CO DALEJ -->
+    <section id="status" class="band band-bg">
+      <div class="container">
+        <div class="band-head">
+          <div class="band-head-left">
+            <h2>Co dalej: trzy etapy bez obietnic dat</h2>
+            <p>Każdy etap przechodzi przez prawdziwe użycie na telefonie, zanim otworzymy kolejny.</p>
+          </div>
+        </div>
+        <div class="phase-track">
+          <article class="phase-box">
+            <h3>Faza 1 · Treningi siłowe</h3>
+            <span class="status-tag st-test" style="align-self:flex-start">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+              build testowy
+            </span>
+            <p>
+              W 4-tygodniowej walidacji na moim iPhonie. Bloki, superserie, kolumna POPRZ., przerwa liczona do godziny końca, 164 ćwiczenia i zapis offline w SQLite.
+            </p>
+          </article>
+
+          <article class="phase-box">
+            <h3>Faza 1.5 · Przed TestFlight</h3>
+            <span class="status-tag st-code" style="align-self:flex-start">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              gotowe w kodzie, przed wydaniem
+            </span>
+            <p>
+              Gotowe w kodzie, jeszcze niesprawdzone na telefonie: tydzień zawodnika i sRPE poza siłownią, 3 plany startowe, plik <strong>.kilov.json</strong>, import CSV z Hevy i pełna kopia JSON.
+            </p>
+          </article>
+
+          <article class="phase-box">
+            <h3>Faza 2A · Żywienie</h3>
+            <span class="status-tag st-plan" style="align-self:flex-start">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg>
+              w planach
+            </span>
+            <p>
+              Moduł żywieniowy reagujący na dzienne obciążenie treningowe. Zacznie się dopiero po potwierdzeniu modułu treningowego.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FAQ I STOPKA -->
+    <section id="faq" class="band band-white">
+      <div class="container">
+        <div class="band-head">
+          <div class="band-head-left">
+            <h2>Pytania i odpowiedzi</h2>
+          </div>
+          <a class="btn-primary btn-compact" href="mailto:kontakt@dszczepanski.dev?subject=Kilov%20%E2%80%94%20pytanie">Zadaj własne pytanie</a>
+        </div>
+        <div class="faq-grid">
+          <details class="faq-card" open>
+            <summary>
+              <span>App Store i TestFlight: kiedy?</span>
+              <svg class="faq-chev" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <p>Jeszcze nie ma wersji w App Store, Google Play ani na TestFlight. Najpierw uruchamiamy zamknięty TestFlight po zakończeniu obecnej walidacji na siłowni.</p>
+          </details>
+
+          <details class="faq-card" open>
+            <summary>
+              <span>Czy Kilov zadziała na Androidzie?</span>
+              <svg class="faq-chev" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <p>To ten sam kod w Expo / React Native, ale testy na fizycznym telefonie z Androidem dopiero przed nami. Najpierw iPhone.</p>
+          </details>
+
+          <details class="faq-card">
+            <summary>
+              <span>Jaka będzie cena aplikacji?</span>
+              <svg class="faq-chev" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <p>Cena nie jest jeszcze ustalona. Założenie projektu to brak opłat za podstawowe logowanie treningów i własne ćwiczenia bez limitu.</p>
+          </details>
+
+          <details class="faq-card">
+            <summary>
+              <span>Prywatność i miejsce przechowywania danych?</span>
+              <svg class="faq-chev" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <p>Wszystkie dane treningowe zostają lokalnie w telefonie w bazie SQLite. Bez konta, bez ciasteczek i bez wysyłania danych na zewnętrzny serwer.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="assets/icon-128.png" alt="" width="24" height="24" style="border-radius:7px" />
+        <span>Kilov · Dominik Szczepański · dziennik treningowy offline-first</span>
+      </div>
+      <div class="footer-links">
+        <a href="mailto:kontakt@dszczepanski.dev?subject=Kilov%20%E2%80%94%20kontakt">kontakt@dszczepanski.dev</a>
+        <a href="https://dszczepanski.dev">https://dszczepanski.dev</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const WEEK = {
+        pn: { title: 'Poniedziałek · Siłownia (Dzień A)', detail: '70 min · 18 wykonanych serii · poza skalą AU (siłownia nie ma sRPE)' },
+        wt: { title: 'Wtorek · Rugby', detail: '90 min × sRPE 6 = 540 AU (trening drużynowy poza siłownią)' },
+        sr: { title: 'Środa · Wolne', detail: 'Dzień regeneracyjny — brak jednostek treningowych' },
+        czw: { title: 'Czwartek · Siłownia (Dzień B)', detail: '60 min · 16 wykonanych serii · poza skalą AU (siłownia nie ma sRPE)' },
+        pt: { title: 'Piątek · Bieg', detail: '30 min × sRPE 4 = 120 AU (lekki rozruch przed meczem)' },
+        sob: { title: 'Sobota · Mecz', detail: '80 min × sRPE 9 = 720 AU (najwyższe obciążenie tygodnia poza siłownią)' },
+        nd: { title: 'Niedziela · Wolne', detail: 'Odpoczynek po meczu · tydzień razem: 1380 AU poza siłownią + 34 serie siłowni' }
+      };
+
+      const picks = document.querySelectorAll('[data-day-pick]');
+      const dayEl = document.querySelector('[data-v2-day]');
+      const detailEl = document.querySelector('[data-v2-detail]');
+
+      function selectDay(key) {
+        const info = WEEK[key];
+        if (!info) return;
+        picks.forEach((el) => el.classList.toggle('is-active', el.dataset.dayPick === key));
+        dayEl.textContent = info.title;
+        detailEl.textContent = info.detail;
+      }
+      picks.forEach((el) => el.addEventListener('click', () => selectDay(el.dataset.dayPick)));
+
+      // Interactive set rows
+      document.querySelectorAll('[data-v2-row]').forEach((row) => {
+        const btn = row.querySelector('.cut-check');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const done = !row.classList.contains('is-done');
+          row.classList.toggle('is-done', done);
+          btn.setAttribute('aria-pressed', String(done));
+          row.querySelectorAll('.cut-num-cell').forEach((cell) => {
+            if (done) cell.classList.remove('is-ghost');
+            else if (row.dataset.ghost) cell.classList.add('is-ghost');
+          });
+        });
+      });
+
+      // Interactive zoomed rest timer
+      const tw = document.querySelector('[data-v2-timer]');
+      if (tw) {
+        let secs = parseInt(tw.dataset.seconds, 10) || 134;
+        const total = parseInt(tw.dataset.total, 10) || 180;
+        let paused = false;
+        const valEl = tw.querySelector('[data-t-val]');
+        const lblEl = tw.querySelector('[data-t-label]');
+        const fillEl = tw.querySelector('[data-t-fill]');
+        const pauseBtn = tw.querySelector('[data-t-pause]');
+
+        function render() {
+          const m = Math.floor(secs / 60);
+          const s = String(secs % 60).padStart(2, '0');
+          valEl.textContent = secs > 0 ? m + ':' + s : '0:00';
+          valEl.classList.toggle('is-paused', paused || secs === 0);
+          lblEl.textContent = (secs === 0 ? 'ZAKOŃCZONA' : paused ? 'WSTRZYMANA' : 'PRZERWA') + ' · Back Squat';
+          pauseBtn.textContent = paused ? 'Wznów' : 'Wstrzymaj';
+          fillEl.style.width = Math.max(0, Math.min(100, (secs / total) * 100)) + '%';
+        }
+        render();
+
+        tw.querySelector('[data-t-sub]')?.addEventListener('click', () => { secs = Math.max(0, secs - 15); render(); });
+        tw.querySelector('[data-t-add]')?.addEventListener('click', () => { secs = Math.min(total + 120, secs + 15); render(); });
+        pauseBtn?.addEventListener('click', () => { paused = !paused; render(); });
+        tw.querySelector('[data-t-skip]')?.addEventListener('click', () => { secs = secs === 0 ? total : 0; paused = false; render(); });
+      }
+    })();
+  </script>
+</body>
+</html>
