@@ -1,0 +1,60 @@
+---
+import { Font } from 'astro:assets';
+import { SITE } from '../config/site';
+import { COPY, type Locale } from '../i18n';
+import '../styles/global.css';
+
+interface Props {
+  lang: Locale;
+  title?: string;
+  /** For pages outside the index: no canonical, hreflang or social card. */
+  noindex?: boolean;
+}
+
+const { lang, noindex = false, title = COPY[lang].meta.title } = Astro.props;
+const t = COPY[lang];
+const url = (path: string) => new URL(path, SITE.url).href;
+const pageUrl = url(lang === 'pl' ? '/' : '/en/');
+const ogImage = url(`/og-${lang}.png`);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="theme-color" content="#ECEFF4" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <meta name="description" content={t.meta.description} />
+          <link rel="canonical" href={pageUrl} />
+          <link rel="alternate" hreflang="pl" href={url('/')} />
+          <link rel="alternate" hreflang="en" href={url('/en/')} />
+          <link rel="alternate" hreflang="x-default" href={url('/en/')} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={SITE.name} />
+          <meta property="og:locale" content={lang === 'pl' ? 'pl_PL' : 'en_US'} />
+          <meta property="og:url" content={pageUrl} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={t.meta.description} />
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={t.meta.ogImageAlt} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    <Font cssVariable="--font-jakarta" preload />
+  </head>
+  <body>
+    <a class="skip" href="#tresc">{t.skip}</a>
+    <slot />
+  </body>
+</html>

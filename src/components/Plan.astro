@@ -1,0 +1,81 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import backSquat from '../assets/exercises/back-squat.webp';
+import copenhagen from '../assets/exercises/copenhagen-plank.webp';
+import cossack from '../assets/exercises/cossack-squat.webp';
+import nordic from '../assets/exercises/nordic-hamstring-curl.webp';
+import powerClean from '../assets/exercises/power-clean.webp';
+import { COPY, type Locale } from '../i18n';
+import StatusTag from './StatusTag.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang].plan;
+
+type Block = {
+  name: string;
+  rest: string;
+  superset?: boolean;
+  exercises: [name: string, prescription: string][];
+  images: [src: ImageMetadata, name: string][];
+};
+const blocks: Block[] = [
+  {
+    name: t.warmup,
+    rest: '0:30',
+    exercises: [['Jump Rope', '3 min'], ['Cossack Squat', `2×6 ${t.perSide}`], ['Pogo Jump', '2×15']],
+    images: [[cossack, 'Cossack Squat']],
+  },
+  { name: t.olympic, rest: '2:00', exercises: [['Power Clean', '5×3 @ 70%']], images: [[powerClean, 'Power Clean']] },
+  {
+    name: t.strength,
+    rest: '3:00',
+    superset: true,
+    exercises: [['Back Squat', '4×5 @ 75%'], ['Box Jump', '4×4']],
+    images: [[backSquat, 'Back Squat']],
+  },
+  {
+    name: t.accessories,
+    rest: '1:15',
+    superset: true,
+    exercises: [['Nordic Hamstring Curl', '3×5'], ['Copenhagen Plank', `3×20 s ${t.perSide}`]],
+    images: [[nordic, 'Nordic Hamstring Curl'], [copenhagen, 'Copenhagen Plank']],
+  },
+  { name: t.conditioning, rest: '1:30', exercises: [['Sled Push', '6×20 m']], images: [] },
+];
+---
+
+<section id="trening">
+  <div class="wrap">
+    <div class="head">
+      <h2>{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+    </div>
+    <ol class="sheet-plan">
+      {
+        blocks.map((block) => (
+          <li>
+            <h3>{block.name}<small>{t.rest} {block.rest}</small></h3>
+            <div class:list={[block.superset && 'ss']}>
+              {block.superset && <b>{t.superset}</b>}
+              {block.exercises.map(([name, prescription]) => <div class="ex"><span>{name}</span><span>{prescription}</span></div>)}
+            </div>
+            {block.images.length > 0 && (
+              <div class="pics">{block.images.map(([src, name]) => <Image src={src} alt={name} width={112} densities={[1, 2, 3]} />)}</div>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+    <div class="under">
+      <p>
+        <StatusTag lang={lang} feature="gym" label={t.status} />
+        <StatusTag lang={lang} feature="starterPlans" label={t.starterStatus} />
+      </p>
+      <dl class="facts">
+        <div><dt>{t.catalogue}</dt><dd>164</dd></div>
+        <div><dt>{t.custom}</dt><dd>{t.unlimited}</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,19 @@
+---
+import { COPY, type Locale } from '../i18n';
+import StatusTag from './StatusTag.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang].map;
+---
+
+<section id="mapa">
+  <div class="wrap">
+    <h2>{t.title}</h2>
+    <ol class="next">
+      <li><h3><a href="#trening">{t.gym.title}</a></h3><p>{t.gym.text}</p><StatusTag lang={lang} feature="gym" /></li>
+      <li><h3><a href="#tydzien">{t.week.title}</a></h3><p>{t.week.text}</p><StatusTag lang={lang} feature="week" /></li>
+      <li><h3><a href="#jedzenie">{t.food.title}</a></h3><p>{t.food.text}</p><StatusTag lang={lang} feature="food" /></li>
+    </ol>
+    <p class="note">{t.note}</p>
+  </div>
+</section>

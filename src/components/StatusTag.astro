@@ -1,0 +1,17 @@
+---
+import { FEATURE_STATUS, type Feature } from '../config/status';
+import { COPY, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  feature: Feature;
+  /** What exactly the status covers, when a section mixes several. */
+  label?: string;
+}
+
+const { lang, feature, label } = Astro.props;
+const status = FEATURE_STATUS[feature];
+const text = COPY[lang].status[status];
+---
+
+<span class:list={['st', status]}><i></i>{label ? `${label}: ${text}` : text}</span>

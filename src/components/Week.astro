@@ -1,0 +1,68 @@
+---
+import { COPY, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+import StatusTag from './StatusTag.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang].week;
+
+type Day = { id: string; icon: string; gym?: { minutes: number; sets: number }; other?: { minutes: number; effort: number } };
+// Load (AU) exists only for activities outside the gym: gym workouts have no session RPE in the app.
+const days: Day[] = [
+  { id: 'pn', icon: 'gym', gym: { minutes: 70, sets: 18 } },
+  { id: 'wt', icon: 'rugby', other: { minutes: 90, effort: 6 } },
+  { id: 'sr', icon: 'off' },
+  { id: 'cz', icon: 'gym', gym: { minutes: 60, sets: 16 } },
+  { id: 'pt', icon: 'run', other: { minutes: 30, effort: 4 } },
+  { id: 'so', icon: 'match', other: { minutes: 80, effort: 9 } },
+  { id: 'nd', icon: 'off' },
+];
+const rows = days.map((day, i) => ({ ...day, ...t.days[i]! }));
+---
+
+<section id="tydzien">
+  <div class="wrap">
+    <div class="head">
+      <h2>{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+      <StatusTag lang={lang} feature="week" />
+    </div>
+    <div class="widget">
+      <div class="days" role="group" aria-label={t.daysLabel}>
+        {
+          rows.map(({ id, icon, gym, other, short }) => (
+            <button type="button" class:list={['day', !gym && !other && 'off']} data-day={id}>
+              <span class="d">{short}</span>
+              <Icon name={icon} />
+              {gym && <><span class="v">{gym.minutes}</span><span class="u">{t.minutes}</span></>}
+              {other && <><span class="v">{other.minutes * other.effort}</span><span class="u">AU</span></>}
+              {!gym && !other && <span class="v">{t.rest}</span>}
+            </button>
+          ))
+        }
+      </div>
+      <div class="dets">
+        {
+          rows.map(({ id, gym, other, title, text }) => (
+            <div class="det" id={`d-${id}`}>
+              <h3>{title}</h3>
+              <div class="eq">
+                {gym && <>{gym.minutes} {t.minutes}<span>,</span> {gym.sets} {t.sets}</>}
+                {other && <>{other.minutes} {t.minutes} <span>×</span> {other.effort} <span>=</span> {other.minutes * other.effort} AU</>}
+                {!gym && !other && <span>{t.noEntry}</span>}
+              </div>
+              <p>{text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <dl class="sum">
+        <div><dt>{t.gymTotal}</dt><dd>{t.gymTotalValue}</dd></div>
+        <div><dt>{t.otherTotal}</dt><dd>{t.otherTotalValue}</dd></div>
+      </dl>
+    </div>
+    <p class="note">{t.note}</p>
+  </div>
+</section>
+
+<script src="../scripts/week.ts"></script>

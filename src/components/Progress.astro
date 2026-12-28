@@ -1,0 +1,35 @@
+---
+import { COPY, type Locale } from '../i18n';
+import StatusTag from './StatusTag.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang].progress;
+const r = t.recap;
+---
+
+<section id="postepy">
+  <div class="wrap after">
+    <div>
+      <div class="recap" role="group" aria-label={r.label}>
+        <h3>{r.title}</h3>
+        <p class="sub">{r.sub}</p>
+        <dl>
+          <div><dt>Back Squat<small>{r.record}</small></dt><dd>{r.squat}<small>{r.squatBefore}</small></dd></div>
+          <div><dt>Power Clean<small>{r.record}</small></dt><dd>{r.clean}<small>{r.cleanBefore}</small></dd></div>
+          <div><dt>{r.volume}<small>{r.volumeNote}</small></dt><dd class="up">{r.volumeDiff}<small>{r.volumeTotal}</small></dd></div>
+        </dl>
+      </div>
+      <p class="cap">{r.caption}</p>
+    </div>
+    <div>
+      <h2>{t.title}</h2>
+      <p class="two">
+        <StatusTag lang={lang} feature="recap" label={t.recapStatus} />
+        <StatusTag lang={lang} feature="history" label={t.historyStatus} />
+      </p>
+      <div class="points">
+        {t.points.map((point) => <div><h3>{point.title}</h3><p>{point.text}</p></div>)}
+      </div>
+    </div>
+  </div>
+</section>

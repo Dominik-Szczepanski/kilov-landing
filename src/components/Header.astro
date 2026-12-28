@@ -1,0 +1,28 @@
+---
+import { COPY, type Locale } from '../i18n';
+import { mailto } from '../config/mailto';
+import Icon from './Icon.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang];
+const links = [
+  { href: '#tydzien', icon: 'week', label: t.nav.week },
+  { href: '#trening', icon: 'gym', label: t.nav.training },
+  { href: '#druzyna', icon: 'club', label: t.nav.team },
+  { href: '#pytania', icon: 'q', label: t.nav.faq },
+];
+const other = lang === 'pl' ? { href: '/en/', code: 'EN', lang: 'en', label: 'EN, English version' } : { href: '/', code: 'PL', lang: 'pl', label: 'PL, wersja polska' };
+---
+
+<header class="bar">
+  <a class="brand" href="#start"><img src="/icon.svg" alt="" width="32" height="32" />Kilov</a>
+  <nav aria-label={t.nav.label}>
+    {links.map((link) => <a href={link.href}><Icon name={link.icon} />{link.label}</a>)}
+  </nav>
+  <div class="bar-end">
+    <a class="lang" href={other.href} hreflang={other.lang} lang={other.lang} aria-label={other.label}>{other.code}</a>
+    <a class="btn" href={mailto(t.mailSubject)}>{t.nav.cta}</a>
+  </div>
+</header>
+
+<script src="../scripts/nav.ts"></script>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../i18n';
+import AppMap from './AppMap.astro';
+import Closing from './Closing.astro';
+import Faq from './Faq.astro';
+import Food from './Food.astro';
+import Footer from './Footer.astro';
+import GymDemo from './GymDemo.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import IconSprite from './IconSprite.astro';
+import Plan from './Plan.astro';
+import Progress from './Progress.astro';
+import Team from './Team.astro';
+import Week from './Week.astro';
+import YourData from './YourData.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+---
+
+<BaseLayout lang={lang}>
+  <IconSprite />
+  <Header lang={lang} />
+  <main id="tresc">
+    <Hero lang={lang} />
+    <AppMap lang={lang} />
+    <Week lang={lang} />
+    <Plan lang={lang} />
+    <GymDemo lang={lang} />
+    <Progress lang={lang} />
+    <Team lang={lang} />
+    <YourData lang={lang} />
+    <Food lang={lang} />
+    <Faq lang={lang} />
+    <Closing lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

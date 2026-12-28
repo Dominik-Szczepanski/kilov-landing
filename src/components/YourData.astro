@@ -1,0 +1,16 @@
+---
+import { COPY, type Locale } from '../i18n';
+import StatusTag from './StatusTag.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang].data;
+---
+
+<section id="dane">
+  <div class="wrap">
+    <div class="head"><h2>{t.title}</h2><StatusTag lang={lang} feature="data" label={t.status} /></div>
+    <ul class="data">
+      {t.items.map((item) => <li><h3>{item.title}</h3><p>{item.text}</p></li>)}
+    </ul>
+  </div>
+</section>

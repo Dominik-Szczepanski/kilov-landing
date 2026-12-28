@@ -1,0 +1,15 @@
+---
+import { mailto } from '../config/mailto';
+import { COPY, type Locale } from '../i18n';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang];
+---
+
+<section class="last">
+  <div class="wrap">
+    <img class="icon" src="/icon.svg" alt={t.last.iconAlt} width="96" height="96" loading="lazy" />
+    <h2>{t.last.title}</h2>
+    <a class="btn" href={mailto(t.mailSubject)}>{t.cta}</a>
+  </div>
+</section>

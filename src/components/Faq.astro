@@ -1,0 +1,16 @@
+---
+import { COPY, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang].faq;
+---
+
+<section id="pytania">
+  <div class="wrap faq">
+    <h2>{t.title}</h2>
+    <div class="list">
+      {t.items.map(({ q, a }, i) => <details open={i === 0}><summary>{q}<Icon name="chev" /></summary><p>{a}</p></details>)}
+    </div>
+  </div>
+</section>

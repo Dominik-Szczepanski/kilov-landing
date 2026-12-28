@@ -1,0 +1,33 @@
+---
+import { COPY, type Locale } from '../i18n';
+import StatusTag from './StatusTag.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang].team;
+---
+
+<section id="druzyna">
+  <div class="wrap">
+    <div class="panel">
+      <div class="txt">
+        <h2>{t.title}</h2>
+        <p class="lead">{t.lead}</p>
+        <StatusTag lang={lang} feature="team" />
+      </div>
+      <div class="chat" role="group" aria-label={t.label}>
+        <div class="msg">
+          <small>{t.coach}</small>{t.message}
+          <div class="file"><img src="/icon.svg" alt="" width="40" height="40" /><span>sila-motoryka.kilov.json<small>{t.fileType}</small></span></div>
+        </div>
+        <div class="got">
+          <b>{t.planName}</b>
+          <div class="kv"><span>{t.workouts}</span><b>3</b></div>
+          <div class="kv"><span>{t.exercises}</span><b>27</b></div>
+          <div class="kv"><span>{t.known}</span><b>27</b></div>
+          <div class="big-b" aria-hidden="true">{t.import}</div>
+        </div>
+      </div>
+    </div>
+    <p class="capt">{t.caption}</p>
+  </div>
+</section>

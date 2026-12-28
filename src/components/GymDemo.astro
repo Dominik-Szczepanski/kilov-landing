@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import backSquat from '../assets/exercises/back-squat.webp';
+import { COPY, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+import StatusTag from './StatusTag.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang].gym;
+const { lock, unlock, pause, resume, tick, usePrevious, endsAt, paused, restOver } = t;
+const messages = { lock, unlock, pause, resume, tick, usePrevious, endsAt, paused, restOver };
+
+// The screen itself is always Polish, because the app is.
+const squatSets = [
+  { set: 1, done: true, kg: '105', reps: '5' },
+  { set: 2, done: true, kg: '105', reps: '5' },
+  { set: 3, kg: '105', reps: '5' },
+  { set: 4, ghost: true, kg: '102,5', reps: '5' },
+];
+---
+
+<section id="na-silowni">
+  <div class="wrap">
+    <div class="duo live">
+      <div class="head">
+        <h2>{t.title}</h2>
+        <p class="lead">{t.lead}</p>
+        <StatusTag lang={lang} feature="gym" />
+      </div>
+      <div class="steps">
+        <div><h3>{t.previous.title}</h3><p>{t.previous.text}</p></div>
+        <div><h3>{t.rest.title}</h3><p>{t.rest.text}</p></div>
+      </div>
+      <figure>
+        <div class="phone" id="demo" lang="pl" data-page-lang={lang} data-messages={JSON.stringify(messages)}>
+          <div class="screen">
+            <div class="sbar" aria-hidden="true"><span class="clock">18:22</span><Icon name="bat" /></div>
+            <div class="in">
+              <div class="p-nav" aria-hidden="true"><span class="pill">Zwiń</span><span class="pill"><span class="dot"></span>34:05</span><span class="pill blue">Zakończ</span></div>
+              <div class="tele">
+                <span><span>Serie</span> <b id="s-n">14</b>/30 · <span>Objętość</span> <b id="s-v">2 100</b> kg</span><span id="s-p">47%</span>
+              </div>
+              <div class="track demo-progress"><b id="s-b"></b></div>
+              <div class="bh"><b>Siła</b><span class="rest-p">Przerwa 3:00</span></div>
+              <div class="ssbar"><span>Superseria A</span><span>Przerwa 3:00 (z bloku)</span></div>
+              <div class="card" data-ex="Back Squat">
+                <div class="eh"><Image src={backSquat} alt="" width={44} densities={[1, 2, 3]} /><div><b>Back Squat</b><small>4 × 5 @ 75%</small></div></div>
+                <div class="row hd"><span>#</span><span>POPRZ.</span><span>KG</span><span>POWT.</span><span></span></div>
+                {
+                  squatSets.map(({ set, done, ghost, kg, reps }) => (
+                    <div class:list={['row', done && 'done']} data-set={set}>
+                      <span class="n">{set}</span><span class="prev">102,5×5</span>
+                      <span class:list={['c', ghost && 'ghost']}>{kg}</span><span class:list={['c', ghost && 'ghost']}>{reps}</span>
+                      <span class="ok" lang={lang}>{done && <Icon name="ok" label={t.done} />}</span>
+                    </div>
+                  ))
+                }
+              </div>
+              <div class="card" data-ex="Box Jump">
+                <div class="eh"><div><b>Box Jump</b><small>4 × 4</small></div></div>
+                {
+                  [3, 4].map((set) => (
+                    <div class="row" data-set={set}>
+                      <span class="n">{set}</span><span class="prev">4 p.</span><span class="c ghost">0</span><span class="c ghost">4</span><span class="ok" lang={lang}></span>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+            <div class="dock glass" id="dock">
+              <div class="r">
+                <div class="i"><small>PRZERWA</small><div class="time" id="time" role="timer">1:47</div></div>
+                <button type="button" lang={lang} class="k" id="b-p" aria-label={t.pause}><Icon name="pause" /></button>
+                <button type="button" lang={lang} class="k" id="b-m" aria-label={t.minus}>−15s</button>
+                <button type="button" lang={lang} class="k" id="b-a" aria-label={t.plus}>+15s</button>
+                <button type="button" lang={lang} class="k blue" id="b-s" aria-label={t.skipRest}>Pomiń</button>
+              </div>
+              <div class="track rest-progress"><b id="fill"></b></div>
+            </div>
+            <div class="lock" aria-hidden="true"><Icon name="lock" /><b class="clock">18:22</b><small>ekran zablokowany</small></div>
+          </div>
+        </div>
+        <div class="ctl">
+          <button type="button" class="btn soft" id="lock" hidden>{t.lock}</button>
+          <p class="end" id="end" aria-live="polite"></p>
+        </div>
+        <figcaption class="cap">{t.caption}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script src="../scripts/demo.ts"></script>

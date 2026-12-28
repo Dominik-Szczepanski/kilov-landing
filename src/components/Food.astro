@@ -1,0 +1,32 @@
+---
+import { COPY, type Locale } from '../i18n';
+import StatusTag from './StatusTag.astro';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang].food;
+const readings = [[10, 40], [67, 84], [123, 22], [180, 66], [237, 102], [293, 57], [350, 93]];
+---
+
+<section id="jedzenie">
+  <div class="wrap">
+    <div class="sketch">
+      <div>
+        <h2>{t.title}</h2>
+        <p>{t.text}</p>
+        <StatusTag lang={lang} feature="food" />
+      </div>
+      <figure>
+        <dl class="goals">
+          <div><dt>{t.trainingDay}</dt><dd>{t.trainingValue}</dd></div>
+          <div><dt>{t.restDay}</dt><dd>{t.restValue}</dd></div>
+          <div><dt>{t.weight}</dt><dd>{t.weightValue}</dd></div>
+        </dl>
+        <svg viewBox="0 0 360 120" role="img" aria-label={t.chartAlt}>
+          <path d="M10 52C70 50 110 48 170 56S290 74 350 72" stroke="#0D1017" stroke-width="3"></path>
+          <g fill="#646D7E" stroke="none">{readings.map(([cx, cy]) => <circle cx={cx} cy={cy} r="5"></circle>)}</g>
+        </svg>
+        <figcaption>{t.caption}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

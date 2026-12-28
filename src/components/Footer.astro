@@ -1,0 +1,15 @@
+---
+import { mailto } from '../config/mailto';
+import { SITE } from '../config/site';
+import { COPY, type Locale } from '../i18n';
+
+const { lang } = Astro.props as { lang: Locale };
+---
+
+<footer>
+  <div class="wrap">
+    <span>{COPY[lang].footer}</span>
+    <a href={mailto(SITE.name)}>{SITE.email}</a>
+    <a href={SITE.authorUrl[lang]}>dszczepanski.dev</a>
+  </div>
+</footer>
