@@ -48,7 +48,7 @@ const rows = days.map((day, i) => ({ ...day, ...t.days[i]! }));
               <h3>{title}</h3>
               <div class="eq">
                 {gym && <>{gym.minutes} {t.minutes}<span>,</span> {gym.sets} {t.sets}</>}
-                {other && <>{other.minutes} {t.minutes} <span>×</span> {other.effort} <span>=</span> {other.minutes * other.effort} <a class="au" href="#legenda">AU</a></>}
+                {other && <>{other.minutes} {t.minutes} <span>×</span> {other.effort} <span>=</span> {other.minutes * other.effort} <a class="au" href="#legenda" title={COPY[lang].legend.link}>AU</a></>}
                 {!gym && !other && <span>{t.noEntry}</span>}
               </div>
               <p>{text}</p>
@@ -58,7 +58,7 @@ const rows = days.map((day, i) => ({ ...day, ...t.days[i]! }));
       </div>
       <dl class="sum">
         <div><dt>{t.gymTotal}</dt><dd>{t.gymTotalValue}</dd></div>
-        <div><dt>{t.otherTotal}</dt><dd>{t.otherTotalValue} <a class="au" href="#legenda">AU</a></dd></div>
+        <div><dt>{t.otherTotal}</dt><dd>{t.otherTotalValue} <a class="au" href="#legenda" title={COPY[lang].legend.link}>AU</a></dd></div>
       </dl>
     </div>
     <p class="note">{t.note}</p>

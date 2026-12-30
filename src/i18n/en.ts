@@ -55,7 +55,7 @@ export const en: Copy = {
     rest: 'Rest',
     noEntry: 'no entry',
     days: [
-      { short: 'Mon', title: 'Monday, gym', text: 'A strong start to the week: 18 sets in 70 minutes. In the gym, sets and time are what counts.' },
+      { short: 'Mon', title: 'Monday, gym', text: 'A strong start to the week: 18 sets in 70 minutes. In the gym, sets and time are what count.' },
       { short: 'Tue', title: 'Tuesday, conditioning', text: 'An hour and a half of hard work. You enter the minutes and one effort score, here 6 out of 10.' },
       { short: 'Wed', title: 'Wednesday, rest', text: 'A day to recover. You don’t have to log anything.' },
       { short: 'Thu', title: 'Thursday, gym', text: 'The second gym day of the week, a little shorter to save some energy for the game.' },
@@ -188,7 +188,7 @@ export const en: Copy = {
   legend: {
     title: 'Legend',
     link: 'What does this mean?',
-    test: 'The version the author logs real workouts with, on an iPhone.',
+    test: 'The version the author uses to log real workouts on an iPhone.',
     code: 'Written, but not yet checked on a phone.',
     planned: 'Not built yet, and the scope may change.',
     load: 'Load in arbitrary units: minutes × an effort score from 1 to 10 (sRPE). It covers activities outside the gym.',
