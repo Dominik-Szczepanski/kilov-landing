@@ -28,7 +28,7 @@ npx cf deploy    # publish to kilov.dszczepanski.dev
 | A real screenshot for the first screen | save it as `src/assets/screens/hero.png` (also `.jpg` or `.webp`); the drawn phone screen and its caption switch by themselves |
 | The domain | `src/config/site.ts`, and `domains` in `cloudflare.config.ts` |
 
-After a status change, also read the texts that explain it: the note under the app map and the first two answers in the FAQ.
+After a status change, also read the texts that explain it: the legend (`legend` in the copy files) and the FAQ.
 
 Rules for the copy: every feature shows its status, nothing outside the app's plans is advertised, and load (AU) never appears for gym workouts, because the app has no session RPE there. The app's interface is Polish only, so the English page keeps the phone previews in Polish and says so.
 

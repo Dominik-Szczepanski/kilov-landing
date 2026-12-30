@@ -1,0 +1,18 @@
+---
+import type { Status } from '../config/status';
+import { COPY, type Locale } from '../i18n';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = COPY[lang];
+const statuses: Status[] = ['test', 'code', 'planned'];
+---
+
+<section class="legend" id="legenda">
+  <div class="wrap">
+    <h2>{t.legend.title}</h2>
+    <dl>
+      {statuses.map((status) => <div><dt><span class:list={['st', status]}><i></i>{t.status[status]}</span></dt><dd>{t.legend[status]}</dd></div>)}
+      <div><dt class="st">AU</dt><dd>{t.legend.load}</dd></div>
+    </dl>
+  </div>
+</section>

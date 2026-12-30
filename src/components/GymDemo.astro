@@ -7,8 +7,8 @@ import StatusTag from './StatusTag.astro';
 
 const { lang } = Astro.props as { lang: Locale };
 const t = COPY[lang].gym;
-const { lock, unlock, pause, resume, tick, usePrevious, endsAt, paused, restOver } = t;
-const messages = { lock, unlock, pause, resume, tick, usePrevious, endsAt, paused, restOver };
+const { lock, unlock, pause, resume, tick, usePrevious, endsAt, paused, restOver, notified } = t;
+const messages = { lock, unlock, pause, resume, tick, usePrevious, endsAt, paused, restOver, notified };
 
 // The screen itself is always Polish, because the app is.
 const squatSets = [
@@ -77,7 +77,14 @@ const squatSets = [
               </div>
               <div class="track rest-progress"><b id="fill"></b></div>
             </div>
-            <div class="lock" aria-hidden="true"><Icon name="lock" /><b class="clock">18:22</b><small>ekran zablokowany</small></div>
+            <div class="lock" aria-hidden="true"><Icon name="lock" /><b class="clock">18:22</b>
+              <div class="push" id="push" hidden>
+                <img src="/icon.svg" alt="" width="38" height="38" loading="lazy" />
+                <p><strong>Koniec przerwy</strong>Czas na kolejną serię: <span id="push-ex"></span></p>
+                <span>teraz</span>
+              </div>
+              <small>ekran zablokowany</small>
+            </div>
           </div>
         </div>
         <div class="ctl">

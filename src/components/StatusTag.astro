@@ -14,4 +14,4 @@ const status = FEATURE_STATUS[feature];
 const text = COPY[lang].status[status];
 ---
 
-<span class:list={['st', status]}><i></i>{label ? `${label}: ${text}` : text}</span>
+<a class:list={['st', status]} href="#legenda" title={COPY[lang].legend.link}><i></i>{label ? `${label}: ${text}` : text}</a>

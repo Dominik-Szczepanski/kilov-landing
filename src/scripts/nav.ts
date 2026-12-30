@@ -1,7 +1,7 @@
 /** Marks the current section in the navigation. */
 const links = [...document.querySelectorAll<HTMLAnchorElement>('.bar nav a')];
 // Sections that belong to another section's link.
-const parent: Record<string, string> = { 'na-silowni': 'trening', postepy: 'trening' };
+const parent: Record<string, string> = { 'na-silowni': 'trening', postepy: 'trening', legenda: 'pytania' };
 
 const observer = new IntersectionObserver(
   (entries) => {
