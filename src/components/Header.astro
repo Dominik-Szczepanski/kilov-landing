@@ -6,8 +6,8 @@ import Icon from './Icon.astro';
 const { lang } = Astro.props as { lang: Locale };
 const t = COPY[lang];
 const links = [
-  { href: '#tydzien', icon: 'week', label: t.nav.week },
   { href: '#trening', icon: 'gym', label: t.nav.training },
+  { href: '#tydzien', icon: 'week', label: t.nav.week },
   { href: '#druzyna', icon: 'club', label: t.nav.team },
   { href: '#pytania', icon: 'q', label: t.nav.faq },
 ];
